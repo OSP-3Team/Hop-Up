@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -35,6 +34,11 @@ public class PlayerController : MonoBehaviour
     [Header("접지 판정")]
     [SerializeField] private float groundCheckRadius = 0.1f;
     [SerializeField] private float groundCheckDistance = 0.08f;
+
+    // [모서리] 발판 모서리에 몸이 걸쳐서 공중에 뜬 채 안 떨어지는 문제 해결용
+    [Header("모서리 걸침 방지")]
+    [SerializeField, Min(0f), Tooltip("발 중심이 발판 밖인데 몸이 모서리에 걸려 있을 때, 바깥쪽으로 밀어내는 속도(m/s). 0이면 기능 끔. 약하면 천천히 떨어지고 세면 빨리 밀려남")]
+    private float edgePushSpeed = 2f;   // [모서리]
 
     [Header("효과음")]
     [SerializeField, Tooltip("걸을 때 발소리 간격(초)")]
@@ -74,6 +78,11 @@ public class PlayerController : MonoBehaviour
     private float footstepTimer;
     private AudioSource footstepSource;
 
+    // [모서리] 이번 Move에서 몸이 닿은 바닥면의 수평 방향 합 (모서리에서 바깥쪽을 가리킴)
+    private Vector3 ledgeNormal;
+    // [모서리] 수평 방향 합이 이 값보다 작으면 모서리 걸침이 아니라고 봄 (평평한 바닥 착지 무시)
+    private const float LedgeMinOffset = 0.1f;
+
     private void Awake()
     {
         cc = GetComponent<CharacterController>();
@@ -97,6 +106,22 @@ public class PlayerController : MonoBehaviour
             Look();
 
         Move();
+    }
+
+    // =========================================
+    // [모서리] cc.Move 중 닿은 바닥면 기록
+    // =========================================
+
+    private void OnControllerColliderHit(ControllerColliderHit hit)   // [모서리]
+    {
+        // 벽·천장(위를 향하지 않는 면)은 무시
+        if (hit.normal.y < 0.05f) return;
+
+        // 접지 판정과 같은 바닥 레이어만 대상
+        if (((1 << hit.gameObject.layer) & groundMask.value) == 0) return;
+
+        // 닿은 면이 기울어진 만큼 수평 방향이 생김 = 모서리 바깥쪽 방향
+        ledgeNormal += new Vector3(hit.normal.x, 0f, hit.normal.z);
     }
 
     // =========================================
@@ -302,6 +327,8 @@ public class PlayerController : MonoBehaviour
         // 중력 적용
         verticalVelocity += gravity * Time.deltaTime;
 
+        ledgeNormal = Vector3.zero;   // [모서리] 이번 Move에서 닿은 면 기록 시작
+
         // 최종 이동
         CollisionFlags flags = cc.Move(
             (horizontal + Vector3.up * verticalVelocity)
@@ -314,6 +341,22 @@ public class PlayerController : MonoBehaviour
         {
             verticalVelocity = 0f;
         }
+
+        // [모서리] 발 중심은 허공(레이캐스트 접지 실패)인데 몸이 모서리에 걸려 있으면 바깥쪽으로 밀어 떨어뜨림
+        if (edgePushSpeed > 0f && !IsGrounded && verticalVelocity <= 0f)
+        {
+            Vector3 outward = new Vector3(ledgeNormal.x, 0f, ledgeNormal.z);
+
+            if (outward.magnitude >= LedgeMinOffset)
+            {
+                // 걸려 있는 동안 낙하 속도가 계속 쌓여서 벗어나는 순간 급하게 떨어지는 것 방지
+                verticalVelocity = Mathf.Max(verticalVelocity, -2f);
+
+                cc.Move(outward.normalized * edgePushSpeed * Time.deltaTime);
+            }
+        }
+
+        ledgeNormal = Vector3.zero;   // [모서리]
     }
 
     // =========================================
