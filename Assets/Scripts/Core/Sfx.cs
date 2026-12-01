@@ -22,7 +22,7 @@ public static class Sfx
     public static void Play(string folder, Vector3 position, float volume = 1f)
     {
         AudioClip clip = Pick(folder);
-        if (clip != null) AudioSource.PlayClipAtPoint(clip, position, volume);
+        if (clip != null) AudioSource.PlayClipAtPoint(clip, position, volume * Project.Core.GameSettings.SfxVolume);
     }
 
     /// <summary>폴더 안 클립 중 하나를 무작위로 반환 (없으면 null). 직접 AudioSource로 재생할 때 사용</summary>
