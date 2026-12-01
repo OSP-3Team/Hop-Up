@@ -161,7 +161,7 @@ public class PlayerController : MonoBehaviour
 
         // 소스 하나로 재생: 새 발소리가 이전 발소리를 대신해서 겹치지 않음
         footstepSource.clip = clip;
-        footstepSource.volume = sfxVolume;
+        footstepSource.volume = sfxVolume * Project.Core.GameSettings.SfxVolume;
         footstepSource.Play();
     }
 
@@ -239,7 +239,7 @@ public class PlayerController : MonoBehaviour
             return;
 
         Vector2 delta =
-            Mouse.current.delta.ReadValue() * mouseSensitivity;
+            Mouse.current.delta.ReadValue() * mouseSensitivity * Project.Core.GameSettings.MouseSensitivity;
 
         xRotation = Mathf.Clamp(
             xRotation - delta.y,
