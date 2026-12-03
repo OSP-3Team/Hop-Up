@@ -1191,14 +1191,14 @@ MonoBehaviour:
   lifetime: 60
   knockbackDistance: 2
   knockbackRadius: 1
-  birdInterval: 30
+  birdInterval: 10
   birdMinHeight: 75
   birdMaxHeight: 150
   birdSpeed: 8
   birdSize: {x: 1.5, y: 0.3, z: 0.6}
   birdHitRadius: 0.6
-  birdPrefab: {fileID: 0}
-  meteorInterval: 90
+  birdPrefab: {fileID: 8683239598421399420, guid: 2d62221f069e2b14a9da33145a3501c4, type: 3}
+  meteorInterval: 30
   meteorMinHeight: 150
   meteorMaxHeight: 300
   meteorSpeed: 12
