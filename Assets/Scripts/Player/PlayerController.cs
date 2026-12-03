@@ -83,6 +83,11 @@ public class PlayerController : MonoBehaviour
     // [모서리] 수평 방향 합이 이 값보다 작으면 모서리 걸침이 아니라고 봄 (평평한 바닥 착지 무시)
     private const float LedgeMinOffset = 0.1f;
 
+    // [넉백] 장애물에 맞았을 때 밀려나는 수평 속도와 남은 시간
+    private Vector3 knockbackVelocity;   // [넉백]
+    private float knockbackTimeLeft;   // [넉백]
+    private const float KnockbackDuration = 0.25f;   // [넉백] 이 시간(초) 동안 밀려남
+
     private void Awake()
     {
         cc = GetComponent<CharacterController>();
@@ -106,6 +111,20 @@ public class PlayerController : MonoBehaviour
             Look();
 
         Move();
+    }
+
+    // =========================================
+    // [넉백] 장애물(새·운석)에 맞았을 때 호출: 수평 방향으로 distance(m)만큼 밀려남
+    // =========================================
+
+    public void AddKnockback(Vector3 horizontalDirection, float distance)   // [넉백]
+    {
+        horizontalDirection.y = 0f;
+        if (horizontalDirection.sqrMagnitude < 0.0001f || distance <= 0f) return;
+
+        // 속도 × 시간 = 거리 (벽에 막히면 덜 밀려남)
+        knockbackVelocity = horizontalDirection.normalized * (distance / KnockbackDuration);
+        knockbackTimeLeft = KnockbackDuration;
     }
 
     // =========================================
@@ -227,6 +246,7 @@ public class PlayerController : MonoBehaviour
         verticalVelocity = 0f;
         GroundedTime = 0f;
         airTime = 0f;   // 순간이동은 착지음 없이
+        knockbackTimeLeft = 0f;   // [넉백] 불러오기 직후 밀리지 않게
     }
 
     // =========================================
@@ -305,6 +325,13 @@ public class PlayerController : MonoBehaviour
         Vector3 horizontal =
             (transform.right * input.x
             + transform.forward * input.y) * speed;
+
+        // [넉백] 밀려나는 동안 수평 이동에 더함
+        if (knockbackTimeLeft > 0f)   // [넉백]
+        {
+            horizontal += knockbackVelocity;   // [넉백]
+            knockbackTimeLeft -= Time.deltaTime;   // [넉백]
+        }
 
         // 접지 중에는 바닥에 붙도록 처리
         if (IsGrounded && verticalVelocity < 0f)
