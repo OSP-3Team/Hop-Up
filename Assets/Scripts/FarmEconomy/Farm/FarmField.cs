@@ -9,7 +9,7 @@ namespace HopUp.FarmEconomy
     public enum PlotKind { Normal, Golden }
     public enum PlotPhase { Empty, Growing, Ready }
 
-    public enum PlantResult { Ok, NoSuchPlot, PlotLocked, NotEmpty, UnknownCrop, CropLocked, WrongPlotKind, BotNotAllowed, NoSeed }
+    public enum PlantResult { Ok, NoSuchPlot, PlotLocked, NotEmpty, UnknownCrop, CropLocked, BotNotAllowed, NoSeed }
     public enum HarvestResult { Ok, NoSuchPlot, PlotLocked, NothingPlanted, NotReady, BotNotAllowed }
     public enum WaterResult { Ok, NoSuchPlot, PlotLocked, NotGrowing, AlreadyWatered }
 
@@ -147,7 +147,6 @@ namespace HopUp.FarmEconomy
             if (crop == null) return PlantResult.UnknownCrop;
             if (crop.unlockStage > zone.Stage) return PlantResult.CropLocked;
             if (byBot && !crop.botAllowed) return PlantResult.BotNotAllowed;
-            if (crop.golden != (p.Kind == PlotKind.Golden)) return PlantResult.WrongPlotKind;
 
             p.Phase = PlotPhase.Growing;
             p.CropId = crop.id;
