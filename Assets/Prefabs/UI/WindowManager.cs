@@ -59,6 +59,21 @@ namespace Project.UI
             handlers.Clear();
         }
 
+        // 열려 있는 창을 모두 닫는다. 닫은 창이 하나라도 있으면 true (ESC 메뉴가 사용)
+        public bool CloseAll()
+        {
+            bool closedAny = false;
+            foreach (var window in windows)
+            {
+                if (window.IsOpen)
+                {
+                    window.SetOpen(false);
+                    closedAny = true;
+                }
+            }
+            return closedAny;
+        }
+
         private void OnWindowOpenChanged(IUIWindow changed, bool open)
         {
             // 한 번에 창 하나만: 새로 열렸으면 나머지는 닫음
