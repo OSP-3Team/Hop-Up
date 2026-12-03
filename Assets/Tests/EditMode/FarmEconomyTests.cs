@@ -64,8 +64,13 @@ namespace HopUp.FarmEconomy.Tests
             List<string> errors;
             Assert.IsTrue(BalanceConfigLoader.TryParse(File.ReadAllText(path), out fromFile, out errors), string.Join("; ", errors));
             BalanceConfig def = BalanceConfigLoader.CreateDefault();
-            Assert.AreEqual(def.crops.Count, fromFile.crops.Count);
-            Assert.AreEqual(def.shop.scaffolds[2].basePrice, fromFile.shop.scaffolds[2].basePrice);
+            // 내장 기본값(DefaultBalanceJson)은 파일의 복사본이라 한쪽만 고치면 어긋난다: 전체 값을 비교한다
+            // 예외: 시작 아이템은 파일에만 테스트값(발판 10개씩)을 넣어 두므로 비교에서 뺀다
+            JObject a = JObject.FromObject(def), b = JObject.FromObject(fromFile);
+            a["newGame"]["startingItems"] = null;
+            b["newGame"]["startingItems"] = null;
+            Assert.AreEqual(a.ToString(), b.ToString(),
+                "farm_economy.json과 DefaultBalanceJson.cs의 값이 다릅니다. 두 파일을 같이 고치세요.");
         }
 
         [Test]
@@ -273,22 +278,37 @@ namespace HopUp.FarmEconomy.Tests
         }
 
         [Test]
-        public void Farm_GoldenRules()
+        public void Farm_GoldenCropRules()
         {
             var rig = new Rig();
-            int goldenPlot = rig.Field.NormalPlotTotal;
-            Assert.AreEqual(PlantResult.PlotLocked, rig.Field.TryPlant(goldenPlot, "golden"));
+            Assert.AreEqual(PlantResult.CropLocked, rig.Field.TryPlant(0, "golden"));
             rig.Zone.NotifyHeight(150f);
-            Assert.AreEqual(PlantResult.WrongPlotKind, rig.Field.TryPlant(0, "golden"));
-            Assert.AreEqual(PlantResult.WrongPlotKind, rig.Field.TryPlant(goldenPlot, "normal"));
-            Assert.AreEqual(PlantResult.BotNotAllowed, rig.Field.TryPlant(goldenPlot, "golden", true));
-            Assert.AreEqual(PlantResult.Ok, rig.Field.TryPlant(goldenPlot, "golden"));
+            Assert.AreEqual(PlantResult.BotNotAllowed, rig.Field.TryPlant(0, "golden", true));
+            Assert.AreEqual(PlantResult.Ok, rig.Field.TryPlant(0, "golden"));      // 일반 칸에도 심는다
             rig.Field.Tick(1000f);
             string crop;
             int amount;
-            Assert.AreEqual(HarvestResult.BotNotAllowed, rig.Field.TryHarvest(goldenPlot, true, out crop, out amount));
-            Assert.AreEqual(HarvestResult.Ok, rig.Field.TryHarvest(goldenPlot, false, out crop, out amount));
+            Assert.AreEqual(HarvestResult.BotNotAllowed, rig.Field.TryHarvest(0, true, out crop, out amount));
+            Assert.AreEqual(HarvestResult.Ok, rig.Field.TryHarvest(0, false, out crop, out amount));
             Assert.AreEqual("golden", crop);
+        }
+
+        [Test]
+        public void Farm_ZonePlotsUnlockWithStage()
+        {
+            var rig = new Rig();
+            Assert.AreEqual(28, rig.Field.PlotCount, "땅 16칸 + 지대 3곳 x 4칸");
+            Assert.AreEqual(PlotKind.Zone, rig.Field.GetPlot(16).Kind);
+            Assert.AreEqual(PlantResult.PlotLocked, rig.Field.TryPlant(16, "normal"));
+
+            rig.Zone.NotifyHeight(75f);
+            for (int i = 16; i < 20; i++) Assert.IsTrue(rig.Field.IsUnlocked(rig.Field.GetPlot(i)), "75m 지대 칸 " + i);
+            Assert.IsFalse(rig.Field.IsUnlocked(rig.Field.GetPlot(20)), "150m 지대 칸은 아직 잠김");
+            Assert.AreEqual(PlantResult.Ok, rig.Field.TryPlant(16, "normal"));
+
+            rig.Zone.NotifyHeight(225f);
+            Assert.IsTrue(rig.Field.IsUnlocked(rig.Field.GetPlot(27)));
+            Assert.AreEqual(3, rig.Field.ZoneStageOf(rig.Field.GetPlot(27)));
         }
 
         [Test]
@@ -502,13 +522,11 @@ namespace HopUp.FarmEconomy.Tests
         }
 
         [Test]
-        public void Bot_LowLevelFarmApi_RefusesGoldenPlotAndCrop()
+        public void Bot_LowLevelFarmApi_RefusesGoldenCrop()
         {
             var rig = new Rig();
-            rig.Zone.NotifyHeight(150f);  // 황금 작물·황금 칸이 열리는 단계
-            int golden = rig.Field.NormalPlotTotal;
+            rig.Zone.NotifyHeight(150f);  // 황금 작물이 열리는 단계
             Assert.AreEqual(PlantResult.BotNotAllowed, rig.Field.TryPlant(0, "golden", true));
-            Assert.AreEqual(PlantResult.WrongPlotKind, rig.Field.TryPlant(golden, "normal", true));
             Assert.AreEqual(PlantResult.Ok, rig.Field.TryPlant(0, "normal", true));
         }
 

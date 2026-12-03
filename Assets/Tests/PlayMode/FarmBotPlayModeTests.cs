@@ -21,6 +21,7 @@ namespace HopUp.FarmEconomy.Tests
             var hubGo = new GameObject("EconomyHub");
             spawned.Add(hubGo);
             hub = hubGo.AddComponent<EconomyHub>();
+            Assert.AreEqual(4, hub.Field.UnlockedNormalPlots, "이 테스트들은 시작 열린 칸 4개를 전제한다(farm.startPlotCount)");
             for (int i = 0; i < 4; i++)
                 Spawn<FarmPlot>("Plot" + i, new Vector3(i * 2f, 0f, 0f), "{\"plotIndex\":" + i + "}");
         }
@@ -110,21 +111,54 @@ namespace HopUp.FarmEconomy.Tests
         }
 
         [UnityTest]
-        public IEnumerator Bot_IgnoresGoldenAndLockedPlots()
+        public IEnumerator Bot_IgnoresLockedPlots()
         {
-            hub.Zone.NotifyHeight(150f);  // 황금 칸이 열리는 단계. 일반 칸은 여전히 0~3만 열림
             FarmBot bot = SpawnBot(0, new Vector3(-2f, 0f, 3f));
-            int golden = hub.Field.NormalPlotTotal;
             Spawn<FarmPlot>("Locked", new Vector3(-4f, 0f, 3f), "{\"plotIndex\":4}");         // 잠긴 일반 칸(봇 바로 옆)
-            Spawn<FarmPlot>("Golden", new Vector3(-2f, 0f, 5f), "{\"plotIndex\":" + golden + "}");  // 황금 전용 칸
             yield return null;
             hub.Inventory.TryAdd("seed_normal", 1);
             bot.InsertSeeds("seed_normal", 1);
 
             yield return WaitUntil(() => bot.Model.SeedCount == 0 && bot.Current == FarmBot.State.Idle);
             Assert.AreEqual(PlotPhase.Empty, Plot(4).Phase);
-            Assert.AreEqual(PlotPhase.Empty, Plot(golden).Phase);
             Assert.AreEqual(1, Enumerable.Range(0, 4).Count(i => Plot(i).Phase == PlotPhase.Growing));
+        }
+
+        [UnityTest]
+        public IEnumerator Bot_SkipsGoldenReadyPlot_AndStillPlants()
+        {
+            hub.Config.FindCrop("golden").unlockStage = 0;  // 시작 지대에서 심을 수 있게(이 hub의 설정만 바뀜)
+            Assert.AreEqual(PlantResult.Ok, hub.Field.TryPlant(0, "golden", false));
+            hub.Field.Tick(100000f);
+            FarmBot bot = SpawnBot(0, new Vector3(-2f, 0f, 3f));  // 칸0이 가장 가깝다
+            yield return null;
+            hub.Inventory.TryAdd("seed_normal", 1);
+            bot.InsertSeeds("seed_normal", 1);
+
+            yield return WaitUntil(() => bot.Model.SeedCount == 0 && bot.Current == FarmBot.State.Idle);
+            Assert.AreEqual(PlotPhase.Ready, Plot(0).Phase, "봇 금지 작물은 수확하지 않음");
+            Assert.AreEqual(0, bot.Model.Carrots.Total);
+            Assert.AreEqual(1, Enumerable.Range(1, 3).Count(i => Plot(i).Phase == PlotPhase.Growing), "황금 칸에 막히지 않고 심어야 함");
+        }
+
+        [UnityTest]
+        public IEnumerator Bot_FailedPlot_NotRetriedDuringCooldown()
+        {
+            hub.Field.TryPlant(3, "normal", true);
+            hub.Field.Tick(100000f);
+            hub.Shop.RestoreBots(1);
+            // 멀리서 출발 + 짧은 시간 초과 → 첫 이동이 실패한다
+            FarmBot bot = Spawn<FarmBot>("Bot0", new Vector3(-20f, 0f, 3f), "{\"botIndex\":0,\"moveTimeout\":0.2,\"failCooldown\":1000}");
+            yield return WaitUntil(() => bot.Current == FarmBot.State.Moving);
+            yield return WaitUntil(() => bot.Current == FarmBot.State.Idle);
+
+            float end = Time.realtimeSinceStartup + 2f;  // timeScale 4 → 게임 시간 약 8초(생각 주기 0.5초의 여러 배)
+            while (Time.realtimeSinceStartup < end)
+            {
+                Assert.AreEqual(FarmBot.State.Idle, bot.Current, "실패한 칸을 쿨다운 중에 다시 고름");
+                yield return null;
+            }
+            Assert.AreEqual(PlotPhase.Ready, Plot(3).Phase);
         }
 
         [UnityTest]

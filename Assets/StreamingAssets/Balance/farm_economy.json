@@ -7,8 +7,7 @@
       14,
       16
     ],
-    "goldenPlotCount": 2,
-    "goldenPlotUnlockStage": 2,
+    "zonePlotsPerStage": 4,
     "waterGrowthReduction": 0.2,
     "offlineGrowthCapSeconds": 0,
     "plotExpansionBasePrice": 40,
@@ -77,7 +76,6 @@
       "seedPrice": 2,
       "sellPrice": 5,
       "unlockStage": 0,
-      "golden": false,
       "botAllowed": true
     },
     {
@@ -88,7 +86,6 @@
       "seedPrice": 4,
       "sellPrice": 6,
       "unlockStage": 1,
-      "golden": false,
       "botAllowed": true
     },
     {
@@ -99,7 +96,6 @@
       "seedPrice": 25,
       "sellPrice": 40,
       "unlockStage": 2,
-      "golden": true,
       "botAllowed": false
     }
   ],

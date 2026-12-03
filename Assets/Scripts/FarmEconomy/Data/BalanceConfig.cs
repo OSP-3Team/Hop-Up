@@ -31,8 +31,6 @@ namespace HopUp.FarmEconomy
         public int seedPrice;
         public int sellPrice;
         public int unlockStage;
-        /// <summary>황금 전용 칸에서만 자라는 작물인가.</summary>
-        public bool golden;
         public bool botAllowed = true;
     }
 
@@ -55,8 +53,8 @@ namespace HopUp.FarmEconomy
     {
         public int startPlotCount;
         public int[] plotCapByStage = new int[0];
-        public int goldenPlotCount;
-        public int goldenPlotUnlockStage;
+        /// <summary>지대(정거장)마다 붙는 지대 밭 칸 수. 그 지대에 도달하면 무료로 열린다.</summary>
+        public int zonePlotsPerStage;
         /// <summary>물을 주면 성장 시간이 이 비율만큼 줄어든다(0.2 = 20%).</summary>
         public float waterGrowthReduction;
         /// <summary>이어하기 때 오프라인 성장 한도(초). 0이면 오프라인 성장 없음.</summary>
@@ -157,9 +155,7 @@ namespace HopUp.FarmEconomy
                 if (farm.startPlotCount < 0 || farm.startPlotCount > farm.plotCapByStage[0])
                     e.Add("farm.startPlotCount는 0 이상, 0단계 칸 상한 이하여야 합니다.");
             }
-            if (farm.goldenPlotCount < 0) e.Add("farm.goldenPlotCount는 0 이상이어야 합니다.");
-            if (farm.goldenPlotUnlockStage < 0 || farm.goldenPlotUnlockStage >= stages)
-                e.Add("farm.goldenPlotUnlockStage가 지대 단계 범위를 벗어났습니다.");
+            if (farm.zonePlotsPerStage < 0) e.Add("farm.zonePlotsPerStage는 0 이상이어야 합니다.");
             if (farm.waterGrowthReduction < 0f || farm.waterGrowthReduction >= 1f)
                 e.Add("farm.waterGrowthReduction은 0 이상 1 미만이어야 합니다.");
             if (farm.offlineGrowthCapSeconds < 0.0) e.Add("farm.offlineGrowthCapSeconds는 0 이상이어야 합니다.");

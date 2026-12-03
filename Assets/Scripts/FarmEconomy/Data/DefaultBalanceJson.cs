@@ -1,6 +1,7 @@
 namespace HopUp.FarmEconomy
 {
-    /// <summary>StreamingAssets/Balance/farm_economy.json과 같은 내용의 내장 기본값(작은따옴표 JSON). 파일이 없거나 깨졌을 때 쓴다.</summary>
+    /// <summary>StreamingAssets/Balance/farm_economy.json과 같은 내용의 내장 기본값(작은따옴표 JSON). 파일이 없거나 깨졌을 때 쓴다.
+    /// 값을 바꿀 때는 farm_economy.json도 같이 바꾼다(Config_StreamingAssetsFile_ParsesAndMatchesDefault 테스트가 어긋남을 잡는다).</summary>
     internal static class DefaultBalanceJson
     {
         public const string Text = @"{
@@ -12,8 +13,7 @@ namespace HopUp.FarmEconomy
       14,
       16
     ],
-    'goldenPlotCount': 2,
-    'goldenPlotUnlockStage': 2,
+    'zonePlotsPerStage': 4,
     'waterGrowthReduction': 0.2,
     'offlineGrowthCapSeconds': 0,
     'plotExpansionBasePrice': 40,
@@ -82,7 +82,6 @@ namespace HopUp.FarmEconomy
       'seedPrice': 2,
       'sellPrice': 5,
       'unlockStage': 0,
-      'golden': false,
       'botAllowed': true
     },
     {
@@ -93,7 +92,6 @@ namespace HopUp.FarmEconomy
       'seedPrice': 4,
       'sellPrice': 6,
       'unlockStage': 1,
-      'golden': false,
       'botAllowed': true
     },
     {
@@ -104,7 +102,6 @@ namespace HopUp.FarmEconomy
       'seedPrice': 25,
       'sellPrice': 40,
       'unlockStage': 2,
-      'golden': true,
       'botAllowed': false
     }
   ],
