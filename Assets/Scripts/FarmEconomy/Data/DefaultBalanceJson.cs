@@ -82,7 +82,6 @@ namespace HopUp.FarmEconomy
       'seedPrice': 2,
       'sellPrice': 5,
       'unlockStage': 0,
-      'golden': false,
       'botAllowed': true
     },
     {
@@ -93,7 +92,6 @@ namespace HopUp.FarmEconomy
       'seedPrice': 4,
       'sellPrice': 6,
       'unlockStage': 1,
-      'golden': false,
       'botAllowed': true
     },
     {
@@ -104,7 +102,6 @@ namespace HopUp.FarmEconomy
       'seedPrice': 25,
       'sellPrice': 40,
       'unlockStage': 2,
-      'golden': true,
       'botAllowed': false
     }
   ],

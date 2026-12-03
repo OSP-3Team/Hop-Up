@@ -31,8 +31,6 @@ namespace HopUp.FarmEconomy
         public int seedPrice;
         public int sellPrice;
         public int unlockStage;
-        /// <summary>황금 전용 칸에서만 자라는 작물인가.</summary>
-        public bool golden;
         public bool botAllowed = true;
     }
 
