@@ -1187,22 +1187,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ObstacleSpawner
   player: {fileID: 0}
-  spawnDistance: 25
+  spawnDistance: 100
   lifetime: 60
   knockbackDistance: 2
   knockbackRadius: 1
   birdInterval: 10
   birdMinHeight: 75
-  birdMaxHeight: 150
-  birdSpeed: 8
+  birdMaxHeight: 200
+  birdSpeed: 35
   birdSize: {x: 1.5, y: 0.3, z: 0.6}
   birdHitRadius: 0.6
   birdPrefab: {fileID: 8683239598421399420, guid: 2d62221f069e2b14a9da33145a3501c4, type: 3}
   meteorInterval: 30
-  meteorMinHeight: 150
+  meteorMinHeight: 200
   meteorMaxHeight: 300
-  meteorSpeed: 12
-  meteorAngle: 45
+  meteorSpeed: 18
+  meteorAngle: 30.2
   meteorDiameter: 1
   meteorHitRadius: 1
   meteorPrefab: {fileID: 0}
