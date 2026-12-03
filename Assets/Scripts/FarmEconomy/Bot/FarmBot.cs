@@ -8,6 +8,7 @@ namespace HopUp.FarmEconomy
     /// 씬에 놓는 농사 봇 한 대(AI-01~03 상태 머신). 데이터는 EconomyHub.Bots.Get(botIndex)가 가진다.
     /// 최대 봇 수(기본 4)만큼 배치하고 botIndex를 0부터 맞춘다. 보유하지 않은 번호의 봇은 visualRoot를 끄고 쉰다.
     /// 상태: 대기 → (예약) → 이동 → 심기/수확 → 대기. 다음 할 일은 대기에서만 고른다.
+    /// 이동·작업에 실패한 칸은 failCooldown초 동안 그 봇이 다시 고르지 않는다.
     /// 플레이어 상호작용 코드는 FindNearest로 봇을 찾고 InsertSeeds/CollectCarrots/Describe만 부르면 된다.
     /// 이동: 출발 위치에 NavMesh가 있으면 NavMeshAgent로 장애물을 돌아가고(Tools/Hop-Up/Bake Bot NavMesh), 없으면 직선 이동.
     /// </summary>
@@ -32,12 +33,16 @@ namespace HopUp.FarmEconomy
         [SerializeField] float thinkInterval = 0.5f;
         [SerializeField] float moveTimeout = 10f;
         [SerializeField] float arriveDistance = 0.2f;
+        [Tooltip("이동·작업에 실패한 칸을 이 봇이 다시 고르지 않는 시간(초)")]
+        [SerializeField] float failCooldown = 5f;
 
         EconomyHub hub;
         BotModel model;
         NavMeshAgent agent;  // null이면 직선 이동(NavMesh 없는 씬·PlayMode 테스트)
         NavMeshPath pathBuffer;  // 필드 초기화로 만들면 Unity가 막음(생성자 호출 금지) → SetupAgent에서
         int target = -1;
+        // 칸 index → 다시 고를 수 있는 Time.time. 봇별 기록이라 다른 봇은 그 칸을 고를 수 있다
+        readonly Dictionary<int, float> failedUntil = new Dictionary<int, float>();
         bool harvestJob;
         float timer;
 
@@ -150,6 +155,8 @@ namespace HopUp.FarmEconomy
             foreach (PlotModel p in hub.Field.AllPlots)
             {
                 if (!IsTarget(p, harvest) || Reserved.ContainsKey(p.Index)) continue;
+                float until;
+                if (failedUntil.TryGetValue(p.Index, out until) && until > Time.time) continue;
                 FarmPlot view = FarmPlot.Find(p.Index);
                 if (view == null) continue;
                 float sqr = (view.transform.position - transform.position).sqrMagnitude;
@@ -187,20 +194,29 @@ namespace HopUp.FarmEconomy
             return p != null
                 && p.Kind == PlotKind.Normal
                 && hub.Field.IsUnlocked(p)
-                && p.Phase == (harvest ? PlotPhase.Ready : PlotPhase.Empty);
+                && p.Phase == (harvest ? PlotPhase.Ready : PlotPhase.Empty)
+                && (!harvest || BotMayHarvest(p));
+        }
+
+        // 플레이어가 심은 봇 금지 작물(황금 당근)은 수확 대상이 아니다. FarmField.TryHarvest(byBot)와 같은 규칙
+        bool BotMayHarvest(PlotModel p)
+        {
+            CropDef crop = hub.Config.FindCrop(p.CropId);
+            return crop != null && crop.botAllowed;
         }
 
         // T2/T3(도착) / T6(칸이 사라짐·시간 초과)
         void MoveStep()
         {
             FarmPlot view = FarmPlot.Find(target);
-            if (view == null || timer > moveTimeout) { EnterIdle(); return; }
+            if (view == null) { EnterIdle(); return; }
+            if (timer > moveTimeout) { EnterIdle(true); return; }
 
             if (AgentReady)
             {
                 if (agent.pathPending) return;
                 // 가는 중에 발판이 길을 막으면(carving) 경로가 끊긴다 → 포기하고 다음 판단에서 다른 칸을 고름
-                if (agent.pathStatus != NavMeshPathStatus.PathComplete) { EnterIdle(); return; }
+                if (agent.pathStatus != NavMeshPathStatus.PathComplete) { EnterIdle(true); return; }
                 if (agent.remainingDistance > arriveDistance) return;
                 agent.ResetPath();  // 작업하는 동안 미끄러지지 않게
             }
@@ -219,23 +235,27 @@ namespace HopUp.FarmEconomy
         // T4/T5. 실패(플레이어가 먼저 건드림 등)하면 아무것도 바꾸지 않고 대기로
         void DoWork()
         {
+            bool ok = false;
             if (harvestJob)
             {
                 string cropId;
                 int amount;
-                if (hub.Field.TryHarvest(target, true, out cropId, out amount) == HarvestResult.Ok)
-                    hub.Bots.AddHarvest(model, cropId, amount);
+                ok = hub.Field.TryHarvest(target, true, out cropId, out amount) == HarvestResult.Ok;
+                if (ok) hub.Bots.AddHarvest(model, cropId, amount);
             }
             else if (model.SeedCount > 0 && hub.Field.TryPlant(target, model.SeedCropId, true) == PlantResult.Ok)
             {
+                ok = true;
                 hub.Bots.ConsumeSeed(model);
             }
-            EnterIdle();
+            EnterIdle(!ok);
         }
 
-        // 예약 해제는 여기 한 곳. 작업 끝·포기·비활성화가 모두 이곳을 지난다
-        void EnterIdle()
+        // 예약 해제는 여기 한 곳. 작업 끝·포기·비활성화가 모두 이곳을 지난다.
+        // failed: 이 봇이 못 간/못 한 칸이라 failCooldown 동안 다시 고르지 않는다(같은 칸에 매달리는 반복 방지)
+        void EnterIdle(bool failed = false)
         {
+            if (failed && target >= 0) failedUntil[target] = Time.time + failCooldown;
             FarmBot owner;
             if (target >= 0 && Reserved.TryGetValue(target, out owner) && owner == this)
                 Reserved.Remove(target);
