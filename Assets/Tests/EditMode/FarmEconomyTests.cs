@@ -279,9 +279,8 @@ namespace HopUp.FarmEconomy.Tests
             int goldenPlot = rig.Field.NormalPlotTotal;
             Assert.AreEqual(PlantResult.PlotLocked, rig.Field.TryPlant(goldenPlot, "golden"));
             rig.Zone.NotifyHeight(150f);
-            Assert.AreEqual(PlantResult.WrongPlotKind, rig.Field.TryPlant(0, "golden"));
-            Assert.AreEqual(PlantResult.WrongPlotKind, rig.Field.TryPlant(goldenPlot, "normal"));
             Assert.AreEqual(PlantResult.BotNotAllowed, rig.Field.TryPlant(goldenPlot, "golden", true));
+            Assert.AreEqual(PlantResult.Ok, rig.Field.TryPlant(0, "golden"));      // 작물·칸 종류 제한 없음
             Assert.AreEqual(PlantResult.Ok, rig.Field.TryPlant(goldenPlot, "golden"));
             rig.Field.Tick(1000f);
             string crop;
@@ -508,7 +507,6 @@ namespace HopUp.FarmEconomy.Tests
             rig.Zone.NotifyHeight(150f);  // 황금 작물·황금 칸이 열리는 단계
             int golden = rig.Field.NormalPlotTotal;
             Assert.AreEqual(PlantResult.BotNotAllowed, rig.Field.TryPlant(0, "golden", true));
-            Assert.AreEqual(PlantResult.WrongPlotKind, rig.Field.TryPlant(golden, "normal", true));
             Assert.AreEqual(PlantResult.Ok, rig.Field.TryPlant(0, "normal", true));
         }
 
