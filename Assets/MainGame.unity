@@ -5024,7 +5024,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7504501727791961549, guid: 58aeb618d3c07ea47a0d137f3c1bab3a, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 2203.8809
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7504501727791961549, guid: 58aeb618d3c07ea47a0d137f3c1bab3a, type: 3}
       propertyPath: m_LocalRotation.w
@@ -5044,11 +5044,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7504501727791961549, guid: 58aeb618d3c07ea47a0d137f3c1bab3a, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 2000.0658
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7504501727791961549, guid: 58aeb618d3c07ea47a0d137f3c1bab3a, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -539.9784
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7504501727791961549, guid: 58aeb618d3c07ea47a0d137f3c1bab3a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -5152,6 +5152,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 7504501727791961549, guid: 58aeb618d3c07ea47a0d137f3c1bab3a, type: 3}
   m_PrefabInstance: {fileID: 542115534}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &542115536 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3415325375296546133, guid: 58aeb618d3c07ea47a0d137f3c1bab3a, type: 3}
+  m_PrefabInstance: {fileID: 542115534}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6768075db6847240aea728180aba081, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Project.UI.SettingsWindowUI
 --- !u!1001 &560413805
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9746,6 +9757,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: ab61311f1bd04ef46a2f16323baf165a, type: 3}
   m_PrefabInstance: {fileID: 1284979646}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1300094464 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1413405238559299119, guid: af2a7a6239f8d6940a886ac4a876b2d0, type: 3}
+  m_PrefabInstance: {fileID: 162013324}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6c851b8081555c40beed094db325815, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HopUp.FarmEconomy.FarmPlantingInteractor
 --- !u!1 &1312631787
 GameObject:
   m_ObjectHideFlags: 0
@@ -15470,15 +15492,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2630072560255169070, guid: a536daec246b3534dbfee7442ebe64a5, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 2630072560255169070, guid: a536daec246b3534dbfee7442ebe64a5, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 2630072560255169070, guid: a536daec246b3534dbfee7442ebe64a5, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 2630072560255169070, guid: a536daec246b3534dbfee7442ebe64a5, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -15486,7 +15508,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2630072560255169070, guid: a536daec246b3534dbfee7442ebe64a5, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0
+      value: 0.000061035156
       objectReference: {fileID: 0}
     - target: {fileID: 2630072560255169070, guid: a536daec246b3534dbfee7442ebe64a5, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -15524,6 +15546,34 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6873176734615087404, guid: a536daec246b3534dbfee7442ebe64a5, type: 3}
+      propertyPath: hotbar
+      value: 
+      objectReference: {fileID: 1312631790}
+    - target: {fileID: 6873176734615087404, guid: a536daec246b3534dbfee7442ebe64a5, type: 3}
+      propertyPath: windowManager
+      value: 
+      objectReference: {fileID: 1782664006}
+    - target: {fileID: 6873176734615087404, guid: a536daec246b3534dbfee7442ebe64a5, type: 3}
+      propertyPath: settingsWindow
+      value: 
+      objectReference: {fileID: 542115536}
+    - target: {fileID: 6873176734615087404, guid: a536daec246b3534dbfee7442ebe64a5, type: 3}
+      propertyPath: disableWhilePaused.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6873176734615087404, guid: a536daec246b3534dbfee7442ebe64a5, type: 3}
+      propertyPath: 'disableWhilePaused.Array.data[0]'
+      value: 
+      objectReference: {fileID: 345026819}
+    - target: {fileID: 6873176734615087404, guid: a536daec246b3534dbfee7442ebe64a5, type: 3}
+      propertyPath: 'disableWhilePaused.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2009837796}
+    - target: {fileID: 6873176734615087404, guid: a536daec246b3534dbfee7442ebe64a5, type: 3}
+      propertyPath: 'disableWhilePaused.Array.data[2]'
+      value: 
+      objectReference: {fileID: 1300094464}
     - target: {fileID: 8140307353882338559, guid: a536daec246b3534dbfee7442ebe64a5, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
