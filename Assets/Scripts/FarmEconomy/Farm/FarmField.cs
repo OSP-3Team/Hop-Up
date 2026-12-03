@@ -6,7 +6,7 @@ using Newtonsoft.Json.Converters;
 
 namespace HopUp.FarmEconomy
 {
-    public enum PlotKind { Normal, Golden }
+    public enum PlotKind { Normal, Zone }
     public enum PlotPhase { Empty, Growing, Ready }
 
     public enum PlantResult { Ok, NoSuchPlot, PlotLocked, NotEmpty, UnknownCrop, CropLocked, BotNotAllowed, NoSeed }
@@ -64,8 +64,9 @@ namespace HopUp.FarmEconomy
 
     /// <summary>
     /// 농장 모델(SYS-06 심기, SYS-07 수확, SYS-13 밭 확장, SYS-14 당근 종류, SYS-15 물주기 훅).
-    /// 칸 배열은 고정이다: 일반 칸 [0, NormalPlotTotal) 뒤에 황금 전용 칸이 붙는다. 씬에는 이 개수만큼 FarmPlot을 두고
-    /// plotIndex를 맞춘다. 열려 있는지는 IsUnlocked가 결정한다(일반: 구매한 칸 수, 황금: 지대 단계).
+    /// 칸 배열은 고정이다: 일반(땅) 칸 [0, NormalPlotTotal) 뒤에 지대 밭이 지대 1, 2, 3 순서로 zonePlotsPerStage칸씩 붙는다
+    /// (기본: 땅 0~15, 75m 16~19, 150m 20~23, 225m 24~27). 씬에는 이 개수만큼 FarmPlot을 두고 plotIndex를 맞춘다.
+    /// 열려 있는지는 IsUnlocked가 결정한다(일반: 구매한 칸 수, 지대 밭: 그 지대에 도달했는지).
     /// 두 층의 API: TryPlant/TryHarvest는 인벤토리·창고를 건드리지 않는 저수준(농사 봇이 사용),
     /// TryPlantFromInventory/HarvestToStock은 플레이어용 고수준이다.
     /// </summary>
@@ -77,6 +78,7 @@ namespace HopUp.FarmEconomy
         readonly CarrotStock stock;
         readonly PlotModel[] plots;
         readonly int normalPlotTotal;
+        readonly int zonePlotsPerStage;
         int unlockedNormal;
 
         public event Action<PlotModel> PlotChanged;
@@ -91,14 +93,14 @@ namespace HopUp.FarmEconomy
             this.stock = stock;
 
             normalPlotTotal = cfg.farm.plotCapByStage.Max();
-            int golden = Math.Max(0, cfg.farm.goldenPlotCount);
-            plots = new PlotModel[normalPlotTotal + golden];
+            zonePlotsPerStage = Math.Max(0, cfg.farm.zonePlotsPerStage);
+            plots = new PlotModel[normalPlotTotal + zonePlotsPerStage * zone.MaxStage];
             for (int i = 0; i < plots.Length; i++)
             {
                 plots[i] = new PlotModel
                 {
                     Index = i,
-                    Kind = i < normalPlotTotal ? PlotKind.Normal : PlotKind.Golden,
+                    Kind = i < normalPlotTotal ? PlotKind.Normal : PlotKind.Zone,
                     Phase = PlotPhase.Empty
                 };
             }
@@ -131,7 +133,14 @@ namespace HopUp.FarmEconomy
         {
             if (plot == null) return false;
             if (plot.Kind == PlotKind.Normal) return plot.Index < unlockedNormal;
-            return zone.Stage >= cfg.farm.goldenPlotUnlockStage;
+            return zone.Stage >= ZoneStageOf(plot);
+        }
+
+        /// <summary>지대 밭이 속한 지대 단계(1부터). 일반 칸이면 0.</summary>
+        public int ZoneStageOf(PlotModel plot)
+        {
+            if (plot == null || plot.Kind != PlotKind.Zone) return 0;
+            return (plot.Index - normalPlotTotal) / zonePlotsPerStage + 1;
         }
 
         // ───────── 심기 ─────────

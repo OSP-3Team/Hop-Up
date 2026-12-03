@@ -12,8 +12,7 @@ namespace HopUp.FarmEconomy
       14,
       16
     ],
-    'goldenPlotCount': 2,
-    'goldenPlotUnlockStage': 2,
+    'zonePlotsPerStage': 4,
     'waterGrowthReduction': 0.2,
     'offlineGrowthCapSeconds': 0,
     'plotExpansionBasePrice': 40,

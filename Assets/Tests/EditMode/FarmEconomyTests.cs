@@ -273,21 +273,37 @@ namespace HopUp.FarmEconomy.Tests
         }
 
         [Test]
-        public void Farm_GoldenRules()
+        public void Farm_GoldenCropRules()
         {
             var rig = new Rig();
-            int goldenPlot = rig.Field.NormalPlotTotal;
-            Assert.AreEqual(PlantResult.PlotLocked, rig.Field.TryPlant(goldenPlot, "golden"));
+            Assert.AreEqual(PlantResult.CropLocked, rig.Field.TryPlant(0, "golden"));
             rig.Zone.NotifyHeight(150f);
-            Assert.AreEqual(PlantResult.BotNotAllowed, rig.Field.TryPlant(goldenPlot, "golden", true));
-            Assert.AreEqual(PlantResult.Ok, rig.Field.TryPlant(0, "golden"));      // 작물·칸 종류 제한 없음
-            Assert.AreEqual(PlantResult.Ok, rig.Field.TryPlant(goldenPlot, "golden"));
+            Assert.AreEqual(PlantResult.BotNotAllowed, rig.Field.TryPlant(0, "golden", true));
+            Assert.AreEqual(PlantResult.Ok, rig.Field.TryPlant(0, "golden"));      // 일반 칸에도 심는다
             rig.Field.Tick(1000f);
             string crop;
             int amount;
-            Assert.AreEqual(HarvestResult.BotNotAllowed, rig.Field.TryHarvest(goldenPlot, true, out crop, out amount));
-            Assert.AreEqual(HarvestResult.Ok, rig.Field.TryHarvest(goldenPlot, false, out crop, out amount));
+            Assert.AreEqual(HarvestResult.BotNotAllowed, rig.Field.TryHarvest(0, true, out crop, out amount));
+            Assert.AreEqual(HarvestResult.Ok, rig.Field.TryHarvest(0, false, out crop, out amount));
             Assert.AreEqual("golden", crop);
+        }
+
+        [Test]
+        public void Farm_ZonePlotsUnlockWithStage()
+        {
+            var rig = new Rig();
+            Assert.AreEqual(28, rig.Field.PlotCount, "땅 16칸 + 지대 3곳 x 4칸");
+            Assert.AreEqual(PlotKind.Zone, rig.Field.GetPlot(16).Kind);
+            Assert.AreEqual(PlantResult.PlotLocked, rig.Field.TryPlant(16, "normal"));
+
+            rig.Zone.NotifyHeight(75f);
+            for (int i = 16; i < 20; i++) Assert.IsTrue(rig.Field.IsUnlocked(rig.Field.GetPlot(i)), "75m 지대 칸 " + i);
+            Assert.IsFalse(rig.Field.IsUnlocked(rig.Field.GetPlot(20)), "150m 지대 칸은 아직 잠김");
+            Assert.AreEqual(PlantResult.Ok, rig.Field.TryPlant(16, "normal"));
+
+            rig.Zone.NotifyHeight(225f);
+            Assert.IsTrue(rig.Field.IsUnlocked(rig.Field.GetPlot(27)));
+            Assert.AreEqual(3, rig.Field.ZoneStageOf(rig.Field.GetPlot(27)));
         }
 
         [Test]
@@ -501,11 +517,10 @@ namespace HopUp.FarmEconomy.Tests
         }
 
         [Test]
-        public void Bot_LowLevelFarmApi_RefusesGoldenPlotAndCrop()
+        public void Bot_LowLevelFarmApi_RefusesGoldenCrop()
         {
             var rig = new Rig();
-            rig.Zone.NotifyHeight(150f);  // 황금 작물·황금 칸이 열리는 단계
-            int golden = rig.Field.NormalPlotTotal;
+            rig.Zone.NotifyHeight(150f);  // 황금 작물이 열리는 단계
             Assert.AreEqual(PlantResult.BotNotAllowed, rig.Field.TryPlant(0, "golden", true));
             Assert.AreEqual(PlantResult.Ok, rig.Field.TryPlant(0, "normal", true));
         }

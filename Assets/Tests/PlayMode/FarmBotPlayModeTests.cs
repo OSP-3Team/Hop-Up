@@ -110,20 +110,16 @@ namespace HopUp.FarmEconomy.Tests
         }
 
         [UnityTest]
-        public IEnumerator Bot_IgnoresGoldenAndLockedPlots()
+        public IEnumerator Bot_IgnoresLockedPlots()
         {
-            hub.Zone.NotifyHeight(150f);  // 황금 칸이 열리는 단계. 일반 칸은 여전히 0~3만 열림
             FarmBot bot = SpawnBot(0, new Vector3(-2f, 0f, 3f));
-            int golden = hub.Field.NormalPlotTotal;
             Spawn<FarmPlot>("Locked", new Vector3(-4f, 0f, 3f), "{\"plotIndex\":4}");         // 잠긴 일반 칸(봇 바로 옆)
-            Spawn<FarmPlot>("Golden", new Vector3(-2f, 0f, 5f), "{\"plotIndex\":" + golden + "}");  // 황금 전용 칸
             yield return null;
             hub.Inventory.TryAdd("seed_normal", 1);
             bot.InsertSeeds("seed_normal", 1);
 
             yield return WaitUntil(() => bot.Model.SeedCount == 0 && bot.Current == FarmBot.State.Idle);
             Assert.AreEqual(PlotPhase.Empty, Plot(4).Phase);
-            Assert.AreEqual(PlotPhase.Empty, Plot(golden).Phase);
             Assert.AreEqual(1, Enumerable.Range(0, 4).Count(i => Plot(i).Phase == PlotPhase.Growing));
         }
 

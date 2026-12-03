@@ -181,7 +181,7 @@ namespace HopUp.FarmEconomy
             return NavMesh.SamplePosition(plotPos, out hit, 1f, agent.areaMask) ? hit.position : plotPos;
         }
 
-        // 황금 전용 칸·잠긴 칸은 봇 대상이 아니다
+        // 지대 밭·잠긴 칸은 봇 대상이 아니다
         bool IsTarget(PlotModel p, bool harvest)
         {
             return p != null

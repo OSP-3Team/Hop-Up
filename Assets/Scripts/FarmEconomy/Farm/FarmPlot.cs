@@ -5,8 +5,7 @@ namespace HopUp.FarmEconomy
 {
     /// <summary>
     /// 씬에 놓는 밭 한 칸(뷰 + 상호작용 창구). 모델(PlotModel)은 EconomyHub.Field가 가진다.
-    /// 일반 밭 칸 수(기본 16) + 황금 전용 칸 수(기본 2)만큼 배치하고 plotIndex를 0부터 차례로 맞춘다
-    /// (일반 칸 0~15, 황금 칸 16~17). 잠긴 칸은 lockedVisual이 켜진다.
+    /// 땅 밭 0~15, 지대 밭 16~27(75m/150m/225m 각 4칸)로 plotIndex를 맞춘다. 잠긴 칸은 lockedVisual이 켜진다.
     /// 플레이어 상호작용 코드(이성재님)는 FindNearest로 대상을 찾고 TryPlant/TryHarvest/TryWater만 호출하면 된다.
     /// </summary>
     public sealed class FarmPlot : MonoBehaviour
