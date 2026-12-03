@@ -1,6 +1,7 @@
 namespace HopUp.FarmEconomy
 {
-    /// <summary>StreamingAssets/Balance/farm_economy.json과 같은 내용의 내장 기본값(작은따옴표 JSON). 파일이 없거나 깨졌을 때 쓴다.</summary>
+    /// <summary>StreamingAssets/Balance/farm_economy.json과 같은 내용의 내장 기본값(작은따옴표 JSON). 파일이 없거나 깨졌을 때 쓴다.
+    /// 값을 바꿀 때는 farm_economy.json도 같이 바꾼다(Config_StreamingAssetsFile_ParsesAndMatchesDefault 테스트가 어긋남을 잡는다).</summary>
     internal static class DefaultBalanceJson
     {
         public const string Text = @"{

@@ -64,8 +64,13 @@ namespace HopUp.FarmEconomy.Tests
             List<string> errors;
             Assert.IsTrue(BalanceConfigLoader.TryParse(File.ReadAllText(path), out fromFile, out errors), string.Join("; ", errors));
             BalanceConfig def = BalanceConfigLoader.CreateDefault();
-            Assert.AreEqual(def.crops.Count, fromFile.crops.Count);
-            Assert.AreEqual(def.shop.scaffolds[2].basePrice, fromFile.shop.scaffolds[2].basePrice);
+            // 내장 기본값(DefaultBalanceJson)은 파일의 복사본이라 한쪽만 고치면 어긋난다: 전체 값을 비교한다
+            // 예외: 시작 아이템은 파일에만 테스트값(발판 10개씩)을 넣어 두므로 비교에서 뺀다
+            JObject a = JObject.FromObject(def), b = JObject.FromObject(fromFile);
+            a["newGame"]["startingItems"] = null;
+            b["newGame"]["startingItems"] = null;
+            Assert.AreEqual(a.ToString(), b.ToString(),
+                "farm_economy.json과 DefaultBalanceJson.cs의 값이 다릅니다. 두 파일을 같이 고치세요.");
         }
 
         [Test]
