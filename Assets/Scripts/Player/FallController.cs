@@ -52,6 +52,9 @@ public class FallController : MonoBehaviour
     /// <summary>엔딩 높이에 접지했을 때 (1회)</summary>
     public event Action EndingReached;
 
+    /// <summary>[화면효과] 낙하 거리가 Penalty Distance(10m) 이상으로 착지했을 때 (발판 파괴·낙하 방지·땅 착지 모두)</summary>
+    public event Action HardFallLanded;   // [화면효과]
+
     // 높이 바(HeightBar)·세이브(SaveManager)가 읽어 가는 값
     public float EndingHeight => endingHeight;
 
@@ -169,6 +172,9 @@ public class FallController : MonoBehaviour
     private void HandleLanding(float foot)
     {
         float fallDistance = apexHeight - foot;
+
+        if (fallDistance >= penaltyDistance)   // [화면효과]
+            HardFallLanded?.Invoke();   // [화면효과]
 
         PlacedPlatform platform = null;
         Collider ground = player.GroundCollider;

@@ -88,6 +88,9 @@ public class PlayerController : MonoBehaviour
     private float knockbackTimeLeft;   // [넉백]
     private const float KnockbackDuration = 0.25f;   // [넉백] 이 시간(초) 동안 밀려남
 
+    /// <summary>[화면효과] 장애물에 맞아 밀려날 때마다 호출</summary>
+    public event System.Action Knocked;   // [화면효과]
+
     private void Awake()
     {
         cc = GetComponent<CharacterController>();
@@ -125,6 +128,8 @@ public class PlayerController : MonoBehaviour
         // 속도 × 시간 = 거리 (벽에 막히면 덜 밀려남)
         knockbackVelocity = horizontalDirection.normalized * (distance / KnockbackDuration);
         knockbackTimeLeft = KnockbackDuration;
+
+        Knocked?.Invoke();   // [화면효과] 맞았다는 신호 (HitFlashUI가 빨간 화면을 보여 줌)
     }
 
     // =========================================

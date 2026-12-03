@@ -1117,6 +1117,7 @@ GameObject:
   - component: {fileID: 120286350}
   - component: {fileID: 120286349}
   - component: {fileID: 120286352}
+  - component: {fileID: 120286353}
   m_Layer: 0
   m_Name: GameSystems
   m_TagString: Untagged
@@ -1207,6 +1208,25 @@ MonoBehaviour:
   meteorHitRadius: 1
   meteorPrefab: {fileID: 0}
   debugLog: 1
+--- !u!114 &120286353
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 120286348}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c966fb1adde2ce343907c07e56008232, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitFlashUI
+  player: {fileID: 0}
+  flashOnFall: 1
+  intensity: 0.5
+  thickness: 0.12
+  duration: 0.5
+  color: {r: 0.9, g: 0, b: 0, a: 1}
+  sortingOrder: 100
 --- !u!1 &135742757
 GameObject:
   m_ObjectHideFlags: 0
