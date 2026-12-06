@@ -53,7 +53,6 @@ namespace HopUp.FarmEconomy
 
             Config = LoadConfig();
             Wallet = new Wallet();
-            Carrots = new CarrotStock();
             Zone = new ZoneProgress(Config.zones.stationHeights);
 
             Inventory = inventoryComponent as IInventory;
@@ -66,6 +65,12 @@ namespace HopUp.FarmEconomy
                 Inventory = new InMemoryInventory(Config.shop.startSlots, Config.shop.maxSlots, Config.shop.inventoryStackLimit);
             }
             IItemDropper dropper = dropperComponent as IItemDropper;
+
+            // 플레이어 당근은 인벤토리의 carrot_{작물} 아이템으로 보관 (UI-04 당근 아이템화)
+            var cropIds = new System.Collections.Generic.List<string>();
+            foreach (CropDef crop in Config.crops)
+                if (crop != null && !string.IsNullOrEmpty(crop.id)) cropIds.Add(crop.id);
+            Carrots = new CarrotStock(Inventory, cropIds);
 
             Field = new FarmField(Config, Zone, Inventory, Carrots);
             Shop = new ShopService(Config, Wallet, Zone, Inventory, Field);

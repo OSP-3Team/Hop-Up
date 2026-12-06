@@ -21,6 +21,7 @@ namespace HopUp.FarmEconomy.Tests
             var hubGo = new GameObject("EconomyHub");
             spawned.Add(hubGo);
             hub = hubGo.AddComponent<EconomyHub>();
+            hub.Inventory.TryExpandSlots(1);  // 테스트용 인벤토리는 1칸이고 시작 씨앗이 차지함 → 당근 자리 추가 (UI-04 당근 아이템화)
             Assert.AreEqual(4, hub.Field.UnlockedNormalPlots, "이 테스트들은 시작 열린 칸 4개를 전제한다(farm.startPlotCount)");
             for (int i = 0; i < 4; i++)
                 Spawn<FarmPlot>("Plot" + i, new Vector3(i * 2f, 0f, 0f), "{\"plotIndex\":" + i + "}");

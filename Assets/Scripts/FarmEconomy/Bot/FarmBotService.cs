@@ -87,7 +87,10 @@ namespace HopUp.FarmEconomy
             return SeedInsertResult.Ok;
         }
 
-        /// <summary>봇 당근을 종류별로 전부 플레이어 창고로 옮긴다. 옮긴 총 개수를 반환.</summary>
+        /// <summary>
+        /// 봇 당근을 종류별로 플레이어 창고(인벤토리)로 옮긴다. 옮긴 총 개수를 반환.
+        /// 인벤토리에 자리가 모자라면 들어가는 만큼만 옮기고, 나머지는 봇이 계속 보관한다.
+        /// </summary>
         public int CollectCarrots(int botIndex)
         {
             BotModel bot = Get(botIndex);
@@ -95,10 +98,10 @@ namespace HopUp.FarmEconomy
             int total = 0;
             foreach (KeyValuePair<string, int> kv in bot.Carrots.Snapshot())
             {
-                playerStock.Add(kv.Key, kv.Value);
-                total += kv.Value;
+                int added = playerStock.Add(kv.Key, kv.Value);     // 실제로 들어간 개수
+                if (added > 0) bot.Carrots.TryRemove(kv.Key, added); // 들어간 만큼만 봇에서 뺀다
+                total += added;
             }
-            bot.Carrots.Restore(null);
             Raise(bot);
             return total;
         }

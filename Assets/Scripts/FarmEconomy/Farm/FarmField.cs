@@ -10,7 +10,7 @@ namespace HopUp.FarmEconomy
     public enum PlotPhase { Empty, Growing, Ready }
 
     public enum PlantResult { Ok, NoSuchPlot, PlotLocked, NotEmpty, UnknownCrop, CropLocked, BotNotAllowed, NoSeed }
-    public enum HarvestResult { Ok, NoSuchPlot, PlotLocked, NothingPlanted, NotReady, BotNotAllowed }
+    public enum HarvestResult { Ok, NoSuchPlot, PlotLocked, NothingPlanted, NotReady, BotNotAllowed,InventoryFull }
     public enum WaterResult { Ok, NoSuchPlot, PlotLocked, NotGrowing, AlreadyWatered }
 
     /// <summary>밭 한 칸의 상태. 변경은 FarmField를 통해서만 한다.</summary>
@@ -198,10 +198,22 @@ namespace HopUp.FarmEconomy
             RaisePlot(p);
             return HarvestResult.Ok;
         }
-
-        /// <summary>플레이어 수확: 당근을 CarrotStock에 넣는다.</summary>
+        
+        /// <summary>
+        /// 플레이어 수확: 당근을 플레이어 창고(인벤토리)에 넣는다.
+        /// 인벤토리에 자리가 없으면 수확하지 않고 InventoryFull (당근은 밭에 그대로 남는다).
+        /// </summary>
         public HarvestResult HarvestToStock(int index)
         {
+            // 바닥에 떨어뜨리는 기능이 없으므로, 자리가 없으면 수확 자체를 하지 않아 당근이 사라지지 않게 한다
+            PlotModel plot = GetPlot(index);
+            if (plot != null && plot.Phase == PlotPhase.Ready)
+            {
+                CropDef crop = cfg.FindCrop(plot.CropId);
+                int need = crop != null ? crop.harvestAmount : 1;
+                if (stock.FreeCapacityFor(plot.CropId) < need) return HarvestResult.InventoryFull;
+            }
+
             string cropId;
             int amount;
             HarvestResult r = TryHarvest(index, false, out cropId, out amount);
