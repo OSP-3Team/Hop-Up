@@ -12,6 +12,12 @@ namespace Project.UI
 
         [SerializeField] private Hotbar hotbar;
 
+        [SerializeField, Tooltip("창이 열려 있는 동안 시점·이동·발판 설치를 막을 플레이어. 비우면 자동으로 찾음")]
+        private PlayerController player;
+
+        [SerializeField, Tooltip("창이 열려 있는 동안 꺼 둘 컴포넌트. 비우면 농사 클릭(FarmPlantingInteractor)을 자동으로 찾아 넣음")]
+        private Behaviour[] disableWhileOpen;
+
         [SerializeField, Tooltip("켜면 창 하나를 열 때 열려 있던 다른 창을 닫는다")]
         private bool onlyOneWindowOpen = true;
 
@@ -24,6 +30,8 @@ namespace Project.UI
         private bool anyOpen;
         private CursorLockMode savedLockState;
         private bool savedCursorVisible;
+        private bool savedPlayerInput;
+        private bool[] savedEnabled;
 
         public bool IsAnyWindowOpen => anyOpen;
 
@@ -38,6 +46,15 @@ namespace Project.UI
                     windows.Add(window);
                 else
                     Debug.LogWarning($"{component.name}은 IUIWindow가 아니라서 무시합니다", component);
+            }
+
+            if (player == null) player = FindAnyObjectByType<PlayerController>();
+
+            // 비워 두면 농사 클릭을 자동으로 찾음 (창을 누르는 클릭이 밭 심기·수확으로 새지 않게)
+            if (disableWhileOpen == null || disableWhileOpen.Length == 0)
+            {
+                var farmClick = FindAnyObjectByType<HopUp.FarmEconomy.FarmPlantingInteractor>();
+                disableWhileOpen = farmClick != null ? new Behaviour[] { farmClick } : new Behaviour[0];
             }
         }
 
@@ -113,12 +130,40 @@ namespace Project.UI
                 savedCursorVisible = Cursor.visible;
                 Cursor.lockState = CursorLockMode.None;
                 Cursor.visible = true;
+
+                // 시점·이동·점프·발판 설치를 막음 (ESC 메뉴와 같은 방식)
+                if (player != null)
+                {
+                    savedPlayerInput = player.InputEnabled;
+                    player.InputEnabled = false;
+                }
+
+                // 농사 클릭 등을 잠깐 끔
+                savedEnabled = new bool[disableWhileOpen.Length];
+                for (int i = 0; i < disableWhileOpen.Length; i++)
+                {
+                    Behaviour b = disableWhileOpen[i];
+                    if (b == null) continue;
+                    savedEnabled[i] = b.enabled;
+                    b.enabled = false;
+                }
             }
             else
             {
                 // 원래 상태로 되돌림
                 Cursor.lockState = savedLockState;
                 Cursor.visible = savedCursorVisible;
+
+                if (player != null) player.InputEnabled = savedPlayerInput;
+
+                if (savedEnabled != null)
+                {
+                    for (int i = 0; i < savedEnabled.Length && i < disableWhileOpen.Length; i++)
+                    {
+                        Behaviour b = disableWhileOpen[i];
+                        if (b != null) b.enabled = savedEnabled[i];
+                    }
+                }
             }
 
             if (logChanges)
