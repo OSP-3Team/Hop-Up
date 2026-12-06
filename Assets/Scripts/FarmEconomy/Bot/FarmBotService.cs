@@ -9,6 +9,8 @@ namespace HopUp.FarmEconomy
     public sealed class BotModel
     {
         public const int MaxSeeds = 30;
+        /// <summary>봇이 들고 있을 수 있는 당근 수. 가득 차면 수확하지 않고 플레이어가 받아 갈 때까지 기다린다.</summary>
+        public const int MaxCarrots = 30;
 
         public int Index { get; internal set; }
         /// <summary>들어 있는 씨앗의 작물 ID. SeedCount가 0이면 null.</summary>
@@ -16,6 +18,9 @@ namespace HopUp.FarmEconomy
         public int SeedCount { get; internal set; }
         /// <summary>봇이 수확해 들고 있는 당근(작물 ID별). 플레이어가 수령해야 창고로 간다.</summary>
         public CarrotStock Carrots { get; } = new CarrotStock();
+
+        /// <summary>당근 amount개를 더 받아도 상한을 넘지 않는지.</summary>
+        public bool CanHold(int amount) { return Carrots.Total + amount <= MaxCarrots; }
     }
 
     /// <summary>세이브용 봇 상태. 상태 머신·위치·예약은 저장하지 않는다(불러오면 모든 봇이 대기에서 시작).</summary>
@@ -122,14 +127,14 @@ namespace HopUp.FarmEconomy
             return total;
         }
 
-        /// <summary>봇 상태 문구(인벤토리 창). 예: "씨앗 12/30 당근 · 당근 38". 씨앗이 없으면 종류 자리는 비운다.</summary>
+        /// <summary>봇 상태 문구(인벤토리 창). 예: "씨앗 12/30 당근 · 당근 8/30". 씨앗이 없으면 종류 자리는 비운다.</summary>
         public string Describe(int botIndex)
         {
             BotModel bot = Get(botIndex);
             if (bot == null) return string.Empty;
             CropDef crop = cfg.FindCrop(bot.SeedCropId);
             string seedName = bot.SeedCount > 0 && crop != null ? " " + crop.name : string.Empty;
-            return "씨앗 " + bot.SeedCount + "/" + BotModel.MaxSeeds + seedName + " · 당근 " + bot.Carrots.Total;
+            return "씨앗 " + bot.SeedCount + "/" + BotModel.MaxSeeds + seedName + " · 당근 " + bot.Carrots.Total + "/" + BotModel.MaxCarrots;
         }
 
         // ───────── 상태 머신(FarmBot)이 쓰는 창구 ─────────

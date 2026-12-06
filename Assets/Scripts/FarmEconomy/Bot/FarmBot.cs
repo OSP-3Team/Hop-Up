@@ -16,14 +16,15 @@ namespace HopUp.FarmEconomy
     {
         public enum State { Idle, Moving, Planting, Harvesting }
 
-        static readonly List<FarmBot> Registry = new List<FarmBot>();
         // 칸 index → 예약한 봇. 여러 봇이 같은 칸으로 몰리지 않게 한다
         static readonly Dictionary<int, FarmBot> Reserved = new Dictionary<int, FarmBot>();
 
         [SerializeField] int botIndex;
-        [Tooltip("머리 위 문구(선택). \"씨앗 없음\" / \"당근 N\" / \"길 막힘\"")]
+        [Tooltip("머리 위 문구(선택). \"씨앗 없음\" / \"당근 N\"·\"당근 가득\" / \"길 막힘\". 늘 카메라를 향한다")]
         [SerializeField] TextMesh statusLabel;
         [SerializeField] bool showStateInLabel;
+        [Tooltip("모델의 Animator(선택). Controller에 idle / walk / interact-right 상태가 있어야 한다. 비우면 애니메이션 없이 동작")]
+        [SerializeField] Animator animator;
 
         [Header("동작 (프로토타입 임시값)")]
         [SerializeField] float moveSpeed = 2f;
@@ -50,6 +51,7 @@ namespace HopUp.FarmEconomy
         Collider[] colliders;
         bool shown = true;  // 씬에 놓인 그대로(보임)에서 시작
         float timer;
+        string playingClip;
 
         public int BotIndex { get { return botIndex; } }
         public State Current { get; private set; }
@@ -60,17 +62,10 @@ namespace HopUp.FarmEconomy
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
-            Registry.Clear();
             Reserved.Clear();
         }
 
-        void OnEnable() { Registry.Add(this); }
-
-        void OnDisable()
-        {
-            Registry.Remove(this);
-            EnterIdle();
-        }
+        void OnDisable() { EnterIdle(); }
 
         void Start()
         {
@@ -151,7 +146,18 @@ namespace HopUp.FarmEconomy
                     if (timer >= workSeconds) DoWork();
                     break;
             }
+            UpdateAnim();
             UpdateLabel();
+        }
+
+        // 상태가 바뀔 때만 전환한다. 매 프레임 CrossFade하면 클립이 처음으로 계속 되감긴다
+        void UpdateAnim()
+        {
+            if (animator == null) return;
+            string clip = Current == State.Moving ? "walk" : Current == State.Idle ? "idle" : "interact-right";
+            if (clip == playingClip) return;
+            playingClip = clip;
+            animator.CrossFade(clip, 0.15f);
         }
 
         // ───────── 상태 머신 ─────────
@@ -238,11 +244,12 @@ namespace HopUp.FarmEconomy
                 && (!harvest || BotMayHarvest(p));
         }
 
-        // 플레이어가 심은 봇 금지 작물(황금 당근)은 수확 대상이 아니다. FarmField.TryHarvest(byBot)와 같은 규칙
+        // 플레이어가 심은 봇 금지 작물(황금 당근)은 수확 대상이 아니다. FarmField.TryHarvest(byBot)와 같은 규칙.
+        // 당근이 상한(30)을 넘게 되면 수확하지 않는다(불러온 옛 세이브가 30을 넘어도 지우지 않고 받아 갈 때까지 멈춤)
         bool BotMayHarvest(PlotModel p)
         {
             CropDef crop = hub.Config.FindCrop(p.CropId);
-            return crop != null && crop.botAllowed;
+            return crop != null && crop.botAllowed && model.CanHold(crop.harvestAmount);
         }
 
         // T2/T3(도착) / T6(칸이 사라짐·시간 초과)
@@ -329,11 +336,20 @@ namespace HopUp.FarmEconomy
             if (model != null)
             {
                 if (model.SeedCount == 0) text = "씨앗 없음";
-                if (model.Carrots.Total > 0) text = Line(text, "당근 " + model.Carrots.Total);
+                if (model.Carrots.Total >= BotModel.MaxCarrots) text = Line(text, "당근 가득");
+                else if (model.Carrots.Total > 0) text = Line(text, "당근 " + model.Carrots.Total);
                 if (Blocked) text = Line(text, "길 막힘");
                 if (showStateInLabel) text = Line(Current.ToString(), text);
             }
             if (statusLabel.text != text) statusLabel.text = text;
+        }
+
+        // 카메라가 움직인 뒤에 돌려야 떨리지 않는다. TextMesh는 카메라와 같은 방향을 볼 때 바로 읽힌다
+        void LateUpdate()
+        {
+            if (statusLabel == null || statusLabel.text.Length == 0) return;
+            Camera cam = Camera.main;
+            if (cam != null) statusLabel.transform.rotation = cam.transform.rotation;
         }
 
         static string Line(string a, string b)
@@ -353,25 +369,10 @@ namespace HopUp.FarmEconomy
             return hub != null ? hub.Bots.CollectCarrots(botIndex) : 0;
         }
 
-        /// <summary>봇 상태 문구. 예: "씨앗 12/30 당근 · 당근 38".</summary>
+        /// <summary>봇 상태 문구. 예: "씨앗 12/30 당근 · 당근 8/30".</summary>
         public string Describe()
         {
             return hub != null ? hub.Bots.Describe(botIndex) : string.Empty;
-        }
-
-        /// <summary>from에서 maxDistance(기본 1.5m) 안의 가장 가까운 보유 봇. 없으면 null.</summary>
-        public static FarmBot FindNearest(Vector3 from, float maxDistance = 1.5f)
-        {
-            FarmBot best = null;
-            float bestSqr = maxDistance * maxDistance;
-            for (int i = 0; i < Registry.Count; i++)
-            {
-                FarmBot b = Registry[i];
-                if (b.model == null) continue;
-                float sqr = (b.transform.position - from).sqrMagnitude;
-                if (sqr <= bestSqr) { bestSqr = sqr; best = b; }
-            }
-            return best;
         }
 
         // ───────── 개발용 컨텍스트 메뉴(플레이 중 인스펙터 ⋮ 메뉴). 상점·인벤토리 창 없이 씬에서 확인용 ─────────

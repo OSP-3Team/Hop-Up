@@ -539,11 +539,11 @@ namespace HopUp.FarmEconomy.Tests
         {
             var rig = new Rig();
             rig.Shop.RestoreBots(1);
-            Assert.AreEqual("씨앗 0/30 · 당근 0", rig.Bots.Describe(0));
+            Assert.AreEqual("씨앗 0/30 · 당근 0/30", rig.Bots.Describe(0));
             rig.Inv.TryAdd("seed_normal", 2);
             rig.Bots.InsertSeeds(0, "seed_normal", 2);
             rig.Bots.AddHarvest(rig.Bots.Get(0), "fast", 4);
-            Assert.AreEqual("씨앗 2/30 당근 · 당근 4", rig.Bots.Describe(0));
+            Assert.AreEqual("씨앗 2/30 당근 · 당근 4/30", rig.Bots.Describe(0));
         }
 
         [Test]

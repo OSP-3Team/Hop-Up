@@ -143,6 +143,30 @@ namespace HopUp.FarmEconomy.Tests
         }
 
         [UnityTest]
+        public IEnumerator Bot_StopsHarvestingAtCarrotCap_ResumesAfterCollect()
+        {
+            hub.Field.TryPlant(0, "normal", true);
+            hub.Field.TryPlant(1, "normal", true);
+            hub.Field.Tick(100000f);
+            FarmBot bot = SpawnBot(0, new Vector3(-2f, 0f, 3f));
+            yield return null;
+            hub.Bots.AddHarvest(bot.Model, "normal", BotModel.MaxCarrots - 1);
+
+            yield return WaitUntil(() => bot.Model.Carrots.Total == BotModel.MaxCarrots && bot.Current == FarmBot.State.Idle);
+            float end = Time.realtimeSinceStartup + 1f;  // timeScale 4 → 게임 시간 약 4초 동안 더 수확하지 않아야 함
+            while (Time.realtimeSinceStartup < end)
+            {
+                Assert.AreEqual(FarmBot.State.Idle, bot.Current, "가득 찼는데 수확하러 감");
+                yield return null;
+            }
+            Assert.AreEqual(1, Enumerable.Range(0, 2).Count(i => Plot(i).Phase == PlotPhase.Ready));
+
+            bot.Model.Carrots.TryRemove("normal", BotModel.MaxCarrots);  // 받아 간 것과 같음
+            yield return WaitUntil(() => bot.Model.Carrots.Total == 1);
+            Assert.IsTrue(Enumerable.Range(0, 2).All(i => Plot(i).Phase == PlotPhase.Empty));
+        }
+
+        [UnityTest]
         public IEnumerator UnownedBot_HiddenAndNotSolid_UntilBought()
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Capsule);  // Bot.prefab처럼 몸에 렌더러·콜라이더
