@@ -14,9 +14,6 @@ namespace Project.Inventory
         [SerializeField, Tooltip("아이템을 들면 숨길 손 뼈 (예: LowerArm.R). 비우면 손을 숨기지 않는다")]
         private Transform handBone;
 
-        [SerializeField, Tooltip("Hand Bone이 비어 있으면 플레이어에서 이 이름의 뼈를 자동으로 찾는다 (켜져 있는 모델만)")]
-        private string handBoneName = "LowerArm.R";
-
         private Vector3 handOriginalScale = Vector3.one;
 
         private ItemData shownItem;
@@ -24,23 +21,6 @@ namespace Project.Inventory
 
         private void Awake()
         {
-            // 캐릭터 모델이 바뀌면 연결이 끊기므로, 비어 있으면 이름으로 찾는다
-            if (handBone == null && holdPoint != null && !string.IsNullOrEmpty(handBoneName))
-            {
-                // 켜져 있는 오브젝트만 찾음 (꺼져 있는 예비 모델의 뼈는 제외)
-                foreach (Transform t in holdPoint.root.GetComponentsInChildren<Transform>())
-                {
-                    if (t.name == handBoneName)
-                    {
-                        handBone = t;
-                        break;
-                    }
-                }
-
-                if (handBone == null)
-                    Debug.LogWarning($"[HeldItemView] '{handBoneName}' 뼈를 찾지 못해 손을 숨기지 않습니다", this);
-            }
-
             if (handBone != null) handOriginalScale = handBone.localScale;
         }
 
