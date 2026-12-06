@@ -38,6 +38,7 @@ namespace Project.Shop
         private ShopCategory currentCategory = ShopCategory.Platform;
         private ShopEntry selectedEntry;
         private EconomyHub hub;
+        private Canvas rootCanvas;
 
         public bool IsOpen => windowRoot.activeSelf;
         public ShopCategory CurrentCategory => currentCategory;
@@ -66,6 +67,8 @@ namespace Project.Shop
                 tabButtons[i].onClick.AddListener(() => SelectCategory((ShopCategory)index));
             }
             windowRoot.SetActive(false);
+            Canvas canvas = GetComponentInParent<Canvas>();
+            rootCanvas = canvas != null ? canvas.rootCanvas : null;
         }
 
         private void Start()
@@ -91,9 +94,13 @@ namespace Project.Shop
             if (keyboard == null) return;
 
             if (keyboard.eKey.wasPressedThisFrame)
-                SetOpen(!IsOpen);
+            {
+                // 오프닝·엔딩 연출 중(Canvas가 꺼져 있음)에는 열지 않음. 이미 열려 있으면 닫기는 허용
+                bool canvasHidden = rootCanvas != null && !rootCanvas.enabled;
+                if (IsOpen || !canvasHidden)
+                    SetOpen(!IsOpen);
+            }
         }
-
         public void SetOpen(bool open)
         {
             if (windowRoot.activeSelf == open) return;
@@ -171,6 +178,7 @@ namespace Project.Shop
             {
                 foreach (var item in hub.Shop.Items)
                 {
+                    if (item.Kind == ShopItemKind.InventorySlot) continue; // 인벤토리 칸 구매는 기획에서 삭제됨
                     if (CategoryOf(item.Kind) != currentCategory) continue;
 
                     var entry = new ShopEntry
