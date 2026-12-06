@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Project.Inventory.ItemData
   id: scaffold_1
   displayName: "\uB098\uBB34 \uBC1C\uD310"
-  icon: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+  icon: {fileID: 21300000, guid: c2fc50908c7580a4ab0ea5558a3ddc05, type: 3}
   heldPrefab: {fileID: 7238987380258604137, guid: 0240cdf0323f8d348bac6f7067908207, type: 3}
   category: 0
   maxStack: 10
