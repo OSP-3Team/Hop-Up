@@ -21,7 +21,7 @@ namespace HopUp.FarmEconomy
         static readonly Dictionary<int, FarmBot> Reserved = new Dictionary<int, FarmBot>();
 
         [SerializeField] int botIndex;
-        [Tooltip("머리 위 문구(선택). 씨앗이 없으면 \"씨앗 없음\"")]
+        [Tooltip("머리 위 문구(선택). \"씨앗 없음\" / \"당근 N\" / \"길 막힘\"")]
         [SerializeField] TextMesh statusLabel;
         [SerializeField] bool showStateInLabel;
 
@@ -29,7 +29,10 @@ namespace HopUp.FarmEconomy
         [SerializeField] float moveSpeed = 2f;
         [SerializeField] float workSeconds = 1f;
         [SerializeField] float thinkInterval = 0.5f;
+        [Tooltip("이동 제한 시간의 최소값(초). 실제 제한은 max(이 값, 경로 길이 / 속도 × moveTimeoutFactor)")]
         [SerializeField] float moveTimeout = 10f;
+        [Tooltip("예상 이동 시간의 몇 배까지 기다릴지. 다른 봇을 비켜 가는 시간 등을 감안")]
+        [SerializeField] float moveTimeoutFactor = 2f;
         [SerializeField] float arriveDistance = 0.2f;
         [Tooltip("이동·작업에 실패한 칸을 이 봇이 다시 고르지 않는 시간(초)")]
         [SerializeField] float failCooldown = 5f;
@@ -39,6 +42,7 @@ namespace HopUp.FarmEconomy
         NavMeshAgent agent;  // null이면 직선 이동(NavMesh 없는 씬·PlayMode 테스트)
         NavMeshPath pathBuffer;  // 필드 초기화로 만들면 Unity가 막음(생성자 호출 금지) → SetupAgent에서
         int target = -1;
+        float moveLimit;  // 이번 이동의 제한 시간. 목표를 정할 때 경로 길이로 계산
         // 칸 index → 다시 고를 수 있는 Time.time. 봇별 기록이라 다른 봇은 그 칸을 고를 수 있다
         readonly Dictionary<int, float> failedUntil = new Dictionary<int, float>();
         bool harvestJob;
@@ -49,6 +53,8 @@ namespace HopUp.FarmEconomy
 
         public int BotIndex { get { return botIndex; } }
         public State Current { get; private set; }
+        /// <summary>마지막 판단에서 할 일은 있었지만 모두 길이 막혀 못 간 경우.</summary>
+        public bool Blocked { get; private set; }
         public BotModel Model { get { return model; } }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -154,12 +160,14 @@ namespace HopUp.FarmEconomy
         void Think()
         {
             timer = 0f;
+            Blocked = false;
             if (TryReserve(true)) return;
             if (model.SeedCount > 0) TryReserve(false);
         }
 
         bool TryReserve(bool harvest)
         {
+            bool sawUnreachable = false;
             int best = -1;
             float bestSqr = float.MaxValue;
             foreach (PlotModel p in hub.Field.AllPlots)
@@ -171,17 +179,39 @@ namespace HopUp.FarmEconomy
                 if (view == null) continue;
                 float sqr = (view.transform.position - transform.position).sqrMagnitude;
                 // 길이 막힌 칸(발판에 둘러싸임 등)은 건너뛴다. 안 그러면 0.5초마다 예약→포기를 반복함
-                if (sqr < bestSqr && Reachable(view.transform.position)) { bestSqr = sqr; best = p.Index; }
+                if (sqr >= bestSqr) continue;
+                if (Reachable(view.transform.position)) { bestSqr = sqr; best = p.Index; }
+                else sawUnreachable = true;
             }
-            if (best < 0) return false;
+            if (best < 0)
+            {
+                if (sawUnreachable) Blocked = true;  // 할 일은 있는데 갈 길이 없음 → 머리 위에 "길 막힘"
+                return false;
+            }
 
             Reserved[best] = this;
             target = best;
             harvestJob = harvest;
             Current = State.Moving;
             timer = 0f;
-            if (AgentReady) agent.SetDestination(NavGoal(FarmPlot.Find(best).transform.position));
+            Vector3 plotPos = FarmPlot.Find(best).transform.position;
+            moveLimit = Mathf.Max(moveTimeout, PathLength(plotPos) / moveSpeed * moveTimeoutFactor);
+            if (AgentReady) agent.SetDestination(NavGoal(plotPos));
             return true;
+        }
+
+        // 돌아가는 길까지 포함한 거리. 먼 밭이 늘 시간 초과로 실패하지 않게 제한 시간을 여기에 맞춘다
+        float PathLength(Vector3 plotPos)
+        {
+            if (AgentReady && NavMesh.CalculatePath(agent.nextPosition, NavGoal(plotPos), agent.areaMask, pathBuffer))
+            {
+                float len = 0f;
+                Vector3[] c = pathBuffer.corners;
+                for (int i = 1; i < c.Length; i++) len += Vector3.Distance(c[i - 1], c[i]);
+                return len;
+            }
+            plotPos.y = transform.position.y;  // 직선 이동은 수평으로만 움직임
+            return Vector3.Distance(transform.position, plotPos);
         }
 
         bool Reachable(Vector3 plotPos)
@@ -220,7 +250,7 @@ namespace HopUp.FarmEconomy
         {
             FarmPlot view = FarmPlot.Find(target);
             if (view == null) { EnterIdle(); return; }
-            if (timer > moveTimeout) { EnterIdle(true); return; }
+            if (timer > moveLimit) { EnterIdle(true); return; }
 
             if (AgentReady)
             {
@@ -287,15 +317,28 @@ namespace HopUp.FarmEconomy
         void Recheck()
         {
             if (Current == State.Idle) timer = thinkInterval;
+            // 심으러 가는 중에 씨앗이 모두 빠지면 칸 탓이 아니므로 실패 표시 없이 대기로
+            else if (!harvestJob && model != null && model.SeedCount == 0) EnterIdle();
             else if (Current == State.Moving && !IsTarget(hub.Field.GetPlot(target), harvestJob)) EnterIdle();
         }
 
         void UpdateLabel()
         {
             if (statusLabel == null) return;
-            string text = model == null ? string.Empty : (model.SeedCount == 0 ? "씨앗 없음" : string.Empty);
-            if (showStateInLabel && model != null) text = Current + (text.Length > 0 ? "\n" + text : string.Empty);
+            string text = string.Empty;
+            if (model != null)
+            {
+                if (model.SeedCount == 0) text = "씨앗 없음";
+                if (model.Carrots.Total > 0) text = Line(text, "당근 " + model.Carrots.Total);
+                if (Blocked) text = Line(text, "길 막힘");
+                if (showStateInLabel) text = Line(Current.ToString(), text);
+            }
             if (statusLabel.text != text) statusLabel.text = text;
+        }
+
+        static string Line(string a, string b)
+        {
+            return a.Length == 0 ? b : b.Length == 0 ? a : a + "\n" + b;
         }
 
         // ───────── 봇 한 대 기준 창구(지금은 아래 디버그 메뉴만 씀. 게임 UI는 FarmBotService를 직접 부름) ─────────

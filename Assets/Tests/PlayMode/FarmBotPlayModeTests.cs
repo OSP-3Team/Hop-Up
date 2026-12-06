@@ -112,6 +112,37 @@ namespace HopUp.FarmEconomy.Tests
         }
 
         [UnityTest]
+        public IEnumerator SeedsWithdrawnWhileMoving_BotStops_PlotNotMarkedFailed()
+        {
+            hub.Shop.RestoreBots(1);
+            FarmBot bot = Spawn<FarmBot>("Bot0", new Vector3(-6f, 0f, 3f), "{\"botIndex\":0,\"failCooldown\":1000}");
+            yield return null;
+            hub.Inventory.TryAdd("seed_normal", 1);
+            bot.InsertSeeds("seed_normal", 1);
+            yield return WaitUntil(() => bot.Current == FarmBot.State.Moving);
+
+            Assert.AreEqual(1, hub.Bots.WithdrawSeeds(0, 1));
+            Assert.AreEqual(FarmBot.State.Idle, bot.Current, "씨앗이 없으면 바로 대기로");
+
+            bot.InsertSeeds("seed_normal", 1);
+            yield return WaitUntil(() => bot.Model.SeedCount == 0 && bot.Current == FarmBot.State.Idle);
+            Assert.AreEqual(PlotPhase.Growing, Plot(0).Phase, "가장 가까운 칸0이 실패로 찍혀 건너뛰어짐");
+        }
+
+        [UnityTest]
+        public IEnumerator FarPlot_BeyondMinTimeout_StillReached()
+        {
+            hub.Shop.RestoreBots(1);
+            // 칸0까지 30m, 속도 2 → 15초. 최소 제한 10초보다 길어도 거리에 맞춘 제한 안이라 도착해야 함
+            FarmBot bot = Spawn<FarmBot>("Bot0", new Vector3(-30f, 0f, 0f), "{\"botIndex\":0,\"failCooldown\":1000}");
+            yield return null;
+            hub.Inventory.TryAdd("seed_normal", 1);
+            bot.InsertSeeds("seed_normal", 1);
+            yield return WaitUntil(() => bot.Model.SeedCount == 0);
+            Assert.AreEqual(PlotPhase.Growing, Plot(0).Phase, "먼 칸이 시간 초과로 실패함");
+        }
+
+        [UnityTest]
         public IEnumerator UnownedBot_HiddenAndNotSolid_UntilBought()
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Capsule);  // Bot.prefab처럼 몸에 렌더러·콜라이더
@@ -167,7 +198,7 @@ namespace HopUp.FarmEconomy.Tests
             hub.Field.Tick(100000f);
             hub.Shop.RestoreBots(1);
             // 멀리서 출발 + 짧은 시간 초과 → 첫 이동이 실패한다
-            FarmBot bot = Spawn<FarmBot>("Bot0", new Vector3(-20f, 0f, 3f), "{\"botIndex\":0,\"moveTimeout\":0.2,\"failCooldown\":1000}");
+            FarmBot bot = Spawn<FarmBot>("Bot0", new Vector3(-20f, 0f, 3f), "{\"botIndex\":0,\"moveTimeout\":0.2,\"moveTimeoutFactor\":0.01,\"failCooldown\":1000}");
             yield return WaitUntil(() => bot.Current == FarmBot.State.Moving);
             yield return WaitUntil(() => bot.Current == FarmBot.State.Idle);
 
