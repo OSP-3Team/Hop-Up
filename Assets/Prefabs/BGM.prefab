@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 570938393072801941}
   - component: {fileID: 4634160661639373808}
+  - component: {fileID: 210228751085278290}
   m_Layer: 0
   m_Name: BGM
   m_TagString: Untagged
@@ -129,3 +130,16 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &210228751085278290
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5688249852994886571}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c88be4ee7fb8fd142b79704984fc4388, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Project.Core.BgmVolume
+  playDuringPause: 1
