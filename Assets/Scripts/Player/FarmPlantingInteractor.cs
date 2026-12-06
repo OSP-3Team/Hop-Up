@@ -1,25 +1,31 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Project.Inventory;
+using Project.UI;
 
 namespace HopUp.FarmEconomy
 {
     /// <summary>
     /// 플레이어가 화면 가운데(조준점)로 밭을 보고
-    ///   좌클릭 : 다 자랐으면 수확, 비어 있으면 씨앗 심기
-    ///   F 키   : 물주기
+    ///   좌클릭(또는 R): 다 자랐으면 수확 / 자라는 중이면 물주기(이미 줬으면 안내) / 비어 있으면 손에 든 씨앗 심기
+    ///   F 키          : 물주기
     /// 를 하게 해 주는 컴포넌트. Player 오브젝트(또는 아무 빈 오브젝트)에 붙인다.
-    /// FarmPlantingTester(임시 패널)와 같이 둬도 되고, 이게 잘 되면 Tester는 지워도 된다.
+    /// 결과는 화면 안내 문구(FarmNotice)로도 보여 준다. (SYS-06·07·15)
     /// </summary>
     public sealed class FarmPlantingInteractor : MonoBehaviour
     {
         [Tooltip("비워두면 Camera.main 을 쓴다")]
         [SerializeField] Camera viewCamera;
+        [Tooltip("손에 씨앗을 들고 있지 않을 때 심을 씨앗")]
         [SerializeField] string seedItemId = "seed_normal";
         [SerializeField] float reach = 6f;
         [SerializeField] bool logResult = true;
 
-        [Tooltip("켜면 좌클릭으로도 심기/수확 (원래 방식). 발판 설치와 겹치면 끄고 R 키만 쓰면 됨")]
+        [Tooltip("켜면 좌클릭으로도 심기/물주기/수확 (원래 방식). 발판 설치와 겹치면 끄고 R 키만 쓰면 됨")]
         [SerializeField] bool useLeftClick = true;
+
+        [Tooltip("손에 든 씨앗을 알아내는 핫바. 비우면 자동으로 찾음")]
+        [SerializeField] Hotbar hotbar;
 
         FarmPlot looking;   // 지금 조준점이 가리키는 밭
         PlayerController player;
@@ -28,6 +34,7 @@ namespace HopUp.FarmEconomy
         void Awake()
         {
             player = GetComponent<PlayerController>();
+            if (hotbar == null) hotbar = FindAnyObjectByType<Hotbar>();
         }
 
         void Update()
@@ -46,23 +53,51 @@ namespace HopUp.FarmEconomy
 
             if (ActionKeyDown())
             {
-                bool ready = looking.Model != null && looking.Model.Phase == PlotPhase.Ready;
-                if (ready)
+                PlotModel plot = looking.Model;
+                if (plot == null) return;
+
+                switch (plot.Phase)
                 {
-                    var r = hub.Field.HarvestToStock(looking.PlotIndex);
-                    Log("수확: " + r);
-                }
-                else
-                {
-                    var r = hub.Field.TryPlantFromInventory(looking.PlotIndex, seedItemId);
-                    Log("심기: " + r);
+                    case PlotPhase.Ready:
+                    {
+                        var r = hub.Field.HarvestToStock(looking.PlotIndex);
+                        Log("수확: " + r);
+                        FarmNotice.Harvest(r);
+                        break;
+                    }
+                    case PlotPhase.Growing:
+                    {
+                        // SYS-07·15: 물을 안 줬으면 물주기, 이미 줬으면 "아직 자라는 중이에요"
+                        var r = hub.Field.TryWater(looking.PlotIndex);
+                        Log("물주기(클릭): " + r);
+                        FarmNotice.Water(r);
+                        break;
+                    }
+                    default:
+                    {
+                        // SYS-06: 손에 든 씨앗을 심는다 (씨앗을 안 들었으면 기본 씨앗)
+                        string seed = CurrentSeedId();
+                        var r = hub.Field.TryPlantFromInventory(looking.PlotIndex, seed);
+                        Log("심기(" + seed + "): " + r);
+                        FarmNotice.Plant(r);
+                        break;
+                    }
                 }
             }
             else if (WaterKeyDown())
             {
                 var r = hub.Field.TryWater(looking.PlotIndex);
                 Log("물주기: " + r);
+                FarmNotice.Water(r);
             }
+        }
+
+        // 핫바에서 씨앗을 들고 있으면 그 씨앗, 아니면 기본 씨앗
+        string CurrentSeedId()
+        {
+            ItemData held = hotbar != null ? hotbar.HeldItem : null;
+            if (held != null && ItemIds.CropIdFromSeed(held.id) != null) return held.id;
+            return seedItemId;
         }
 
         FarmPlot FindPlotUnderCrosshair(Camera cam)
@@ -78,7 +113,7 @@ namespace HopUp.FarmEconomy
             return null;
         }
 
-        // R 키(기본) 또는 좌클릭(useLeftClick 켰을 때) = 심기/수확
+        // R 키(기본) 또는 좌클릭(useLeftClick 켰을 때) = 심기/물주기/수확
         bool ActionKeyDown()
         {
             if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame) return true;
@@ -115,8 +150,8 @@ namespace HopUp.FarmEconomy
             GUI.Label(new Rect(Screen.width - 260f, 10f, 250f, 24f),
                       uiMode ? "[Tab] 커서 풀림 - 패널 클릭 가능" : "[Tab] 커서 풀기");
             if (looking == null) return;
-            GUI.Label(new Rect(Screen.width * 0.5f - 80f, Screen.height * 0.5f + 20f, 260f, 24f),
-                      "밭 #" + looking.PlotIndex + "  [좌클릭 또는 R: 심기/수확, F: 물주기]");
+            GUI.Label(new Rect(Screen.width * 0.5f - 80f, Screen.height * 0.5f + 20f, 300f, 24f),
+                      "밭 #" + looking.PlotIndex + "  [좌클릭 또는 R: 심기/물주기/수확, F: 물주기]");
         }
     }
 }
