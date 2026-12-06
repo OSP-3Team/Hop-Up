@@ -6,10 +6,10 @@ namespace HopUp.FarmEconomy
 {
     /// <summary>
     /// 씬에 놓는 농사 봇 한 대(AI-01~03 상태 머신). 데이터는 EconomyHub.Bots.Get(botIndex)가 가진다.
-    /// 최대 봇 수(기본 4)만큼 배치하고 botIndex를 0부터 맞춘다. 보유하지 않은 번호의 봇은 visualRoot를 끄고 쉰다.
+    /// 최대 봇 수(shop.maxBots, 지금 2)만큼 배치하고 botIndex를 0부터 맞춘다. 보유하지 않은 번호의 봇은 visualRoot를 끄고 쉰다.
     /// 상태: 대기 → (예약) → 이동 → 심기/수확 → 대기. 다음 할 일은 대기에서만 고른다.
     /// 이동·작업에 실패한 칸은 failCooldown초 동안 그 봇이 다시 고르지 않는다.
-    /// 플레이어 상호작용 코드는 FindNearest로 봇을 찾고 InsertSeeds/CollectCarrots/Describe만 부르면 된다.
+    /// 씨앗 넣기·빼기와 당근 받기는 인벤토리 창의 BotListUI가 FarmBotService로 직접 한다(월드에서 봇을 직접 만지지 않음).
     /// 이동: 출발 위치에 NavMesh가 있으면 NavMeshAgent로 장애물을 돌아가고(Tools/Hop-Up/Bake Bot NavMesh), 없으면 직선 이동.
     /// </summary>
     public sealed class FarmBot : MonoBehaviour
@@ -288,7 +288,7 @@ namespace HopUp.FarmEconomy
             if (statusLabel.text != text) statusLabel.text = text;
         }
 
-        // ───────── 플레이어 상호작용 창구 ─────────
+        // ───────── 봇 한 대 기준 창구(지금은 아래 디버그 메뉴만 씀. 게임 UI는 FarmBotService를 직접 부름) ─────────
 
         public SeedInsertResult InsertSeeds(string seedItemId, int heldCount)
         {
@@ -300,7 +300,7 @@ namespace HopUp.FarmEconomy
             return hub != null ? hub.Bots.CollectCarrots(botIndex) : 0;
         }
 
-        /// <summary>에임 안내 문구. 예: "씨앗 12/30 당근 · 당근 38".</summary>
+        /// <summary>봇 상태 문구. 예: "씨앗 12/30 당근 · 당근 38".</summary>
         public string Describe()
         {
             return hub != null ? hub.Bots.Describe(botIndex) : string.Empty;
@@ -321,7 +321,7 @@ namespace HopUp.FarmEconomy
             return best;
         }
 
-        // ───────── 개발용 컨텍스트 메뉴(플레이 중 인스펙터 ⋮ 메뉴). 구매·플레이어 상호작용이 붙기 전 씬 확인용 ─────────
+        // ───────── 개발용 컨텍스트 메뉴(플레이 중 인스펙터 ⋮ 메뉴). 상점·인벤토리 창 없이 씬에서 확인용 ─────────
 
         [ContextMenu("Debug: 이 봇 보유하기")]
         void DebugOwn()

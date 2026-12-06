@@ -208,9 +208,9 @@ namespace HopUp.FarmEconomy.Tests
             var rig = new Rig();
             rig.Wallet.Add(100000);
             PurchaseResult r = rig.Shop.TryPurchase(rig.Shop.Find(ShopService.BotItemId), 10);
-            Assert.AreEqual(4, r.Purchased);
-            Assert.AreEqual(3250, r.CoinsSpent);
-            Assert.AreEqual(4, rig.Shop.BotsOwned);
+            Assert.AreEqual(2, r.Purchased);
+            Assert.AreEqual(750, r.CoinsSpent);
+            Assert.AreEqual(2, rig.Shop.BotsOwned);
         }
 
         [Test]
@@ -465,6 +465,31 @@ namespace HopUp.FarmEconomy.Tests
             Assert.AreEqual(SeedInsertResult.Ok, rig.Bots.InsertSeeds(1, "seed_fast", 10));
             Assert.AreEqual(3, rig.Bots.Get(1).SeedCount);
             Assert.AreEqual(SeedInsertResult.NoSeedInInventory, rig.Bots.InsertSeeds(1, "seed_fast", 10));
+        }
+
+        [Test]
+        public void Bot_WithdrawSeeds_ReturnsOnlyWhatFitsInInventory()
+        {
+            var rig = new Rig();
+            rig.Shop.RestoreBots(1);
+            rig.Inv.TryAdd("seed_normal", 10);  // 시작 1칸, 칸당 10개
+            Assert.AreEqual(SeedInsertResult.Ok, rig.Bots.InsertSeeds(0, "seed_normal", 10));
+            BotModel bot = rig.Bots.Get(0);
+
+            Assert.AreEqual(4, rig.Bots.WithdrawSeeds(0, 4));
+            Assert.AreEqual(6, bot.SeedCount);
+            Assert.AreEqual(4, rig.Inv.CountOf("seed_normal"));
+
+            // 인벤토리가 가득이면 봇에서도 빼지 않는다(씨앗이 사라지지 않게)
+            rig.Inv.TryAdd("seed_normal", 6);
+            Assert.AreEqual(0, rig.Bots.WithdrawSeeds(0, 3));
+            Assert.AreEqual(6, bot.SeedCount);
+
+            rig.Inv.TryRemove("seed_normal", 10);
+            Assert.AreEqual(6, rig.Bots.WithdrawSeeds(0, 30));
+            Assert.AreEqual(0, bot.SeedCount);
+            Assert.IsNull(bot.SeedCropId);  // 비우면 다른 씨앗을 넣을 수 있다
+            Assert.AreEqual(0, rig.Bots.WithdrawSeeds(0, 1));
         }
 
         [Test]

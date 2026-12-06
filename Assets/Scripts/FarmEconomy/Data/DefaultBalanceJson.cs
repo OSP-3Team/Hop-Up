@@ -36,7 +36,7 @@ namespace HopUp.FarmEconomy
     'startSlots': 1,
     'maxSlots': 10,
     'inventoryStackLimit': 10,
-    'maxBots': 4,
+    'maxBots': 2,
     'botUnlockStage': 0,
     'slotPrices': [
       120,
@@ -51,9 +51,7 @@ namespace HopUp.FarmEconomy
     ],
     'botPrices': [
       250,
-      500,
-      900,
-      1600
+      500
     ],
     'scaffolds': [
       {

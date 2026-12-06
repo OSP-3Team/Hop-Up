@@ -59,11 +59,11 @@ namespace HopUp.FarmEconomy
             return bots[index];
         }
 
-        // ───────── 플레이어 상호작용 ─────────
+        // ───────── 인벤토리 창(BotListUI)이 쓰는 창구 ─────────
 
         /// <summary>
-        /// 손에 든 씨앗(seedItemId, 든 수량 heldCount)을 봇에 넣는다. 최대 30개, 한 종류만, botAllowed 작물만.
-        /// 낙하 중인지·든 아이템이 무엇인지는 호출자(플레이어 상호작용)가 판단한다.
+        /// 인벤토리의 씨앗(seedItemId)을 최대 heldCount개 봇에 넣는다. 봇에는 최대 30개, 한 종류만, botAllowed 작물만.
+        /// heldCount가 인벤토리 수량보다 많아도 실제로 있는 만큼만 옮긴다.
         /// </summary>
         public SeedInsertResult InsertSeeds(int botIndex, string seedItemId, int heldCount)
         {
@@ -88,6 +88,22 @@ namespace HopUp.FarmEconomy
         }
 
         /// <summary>
+        /// 봇의 씨앗을 최대 count개 인벤토리로 돌려준다. 인벤토리에 들어간 만큼만 봇에서 빼므로 씨앗이 사라지지 않는다.
+        /// 돌려준 개수를 반환(씨앗이 없거나 인벤토리가 가득이면 0).
+        /// </summary>
+        public int WithdrawSeeds(int botIndex, int count)
+        {
+            BotModel bot = Get(botIndex);
+            if (bot == null || bot.SeedCount == 0 || count <= 0) return 0;
+            int moved = inventory.TryAdd(ItemIds.Seed(bot.SeedCropId), Math.Min(count, bot.SeedCount));
+            if (moved <= 0) return 0;
+            bot.SeedCount -= moved;
+            if (bot.SeedCount == 0) bot.SeedCropId = null;
+            Raise(bot);
+            return moved;
+        }
+
+        /// <summary>
         /// 봇 당근을 종류별로 플레이어 창고(인벤토리)로 옮긴다. 옮긴 총 개수를 반환.
         /// 인벤토리에 자리가 모자라면 들어가는 만큼만 옮기고, 나머지는 봇이 계속 보관한다.
         /// </summary>
@@ -106,7 +122,7 @@ namespace HopUp.FarmEconomy
             return total;
         }
 
-        /// <summary>에임 안내 문구. 예: "씨앗 12/30 당근 · 당근 38". 씨앗이 없으면 종류 자리는 비운다.</summary>
+        /// <summary>봇 상태 문구(인벤토리 창). 예: "씨앗 12/30 당근 · 당근 38". 씨앗이 없으면 종류 자리는 비운다.</summary>
         public string Describe(int botIndex)
         {
             BotModel bot = Get(botIndex);

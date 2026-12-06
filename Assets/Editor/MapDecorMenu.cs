@@ -54,7 +54,7 @@ public static class MapDecorMenu
 
     static void Build()
     {
-        GameObject ground = Find("Plane");
+        GameObject ground = Find("Ground");
         GameObject old = GameObject.Find(RootName);
         if (old != null) Object.DestroyImmediate(old);
 

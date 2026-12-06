@@ -59,7 +59,7 @@ namespace Project.UI
             while (entries.Count < count)
             {
                 BotEntryUI entry = Instantiate(entryPrefab, entryParent);
-                entry.Setup(entries.Count, OnInsertSeedClicked, OnCollectClicked);
+                entry.Setup(entries.Count, OnInsertSeedClicked, OnWithdrawClicked, OnCollectClicked);
                 entries.Add(entry);
             }
         }
@@ -84,15 +84,16 @@ namespace Project.UI
                     hub.Bots.Describe(entry.BotIndex),
                     hasRoom && hub.Inventory.CountOf(BotEntryUI.NormalSeedId) > 0,
                     hasRoom && hub.Inventory.CountOf(BotEntryUI.FastSeedId) > 0,
+                    bot.SeedCount > 0,
                     bot.Carrots.Total > 0);
             }
         }
 
-        private void OnInsertSeedClicked(int botIndex, string seedItemId)
+        private void OnInsertSeedClicked(int botIndex, string seedItemId, int amount)
         {
             BotModel bot = hub.Bots.Get(botIndex);
             int before = bot != null ? bot.SeedCount : 0;
-            SeedInsertResult result = hub.Bots.InsertSeeds(botIndex, seedItemId, hub.Inventory.CountOf(seedItemId));
+            SeedInsertResult result = hub.Bots.InsertSeeds(botIndex, seedItemId, amount);
 
             switch (result)
             {
@@ -100,7 +101,7 @@ namespace Project.UI
                     SetMessage($"봇 {botIndex + 1}에 씨앗 {bot.SeedCount - before}개를 넣었어요");
                     break;
                 case SeedInsertResult.OtherSeedInside:
-                    SetMessage("다른 씨앗이 들어 있어요. 다 심을 때까지 기다려 주세요");
+                    SetMessage("다른 씨앗이 들어 있어요. 먼저 빼 주세요");
                     break;
                 case SeedInsertResult.Full:
                     SetMessage("씨앗이 가득 찼어요");
@@ -112,6 +113,12 @@ namespace Project.UI
                     SetMessage("봇에 넣을 수 없는 씨앗이에요");
                     break;
             }
+        }
+
+        private void OnWithdrawClicked(int botIndex, int amount)
+        {
+            int moved = hub.Bots.WithdrawSeeds(botIndex, amount);
+            SetMessage(moved > 0 ? $"봇 {botIndex + 1}에서 씨앗 {moved}개를 뺐어요" : "인벤토리에 자리가 없어요");
         }
 
         private void OnCollectClicked(int botIndex)

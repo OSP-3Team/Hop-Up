@@ -8,7 +8,7 @@ using UnityEngine;
 using UnityEngine.AI;
 
 /// <summary>
-/// Tools > Hop-Up > Bake Bot NavMesh: MainGame 농장 바닥(Plane) 위에 농사 봇이 다닐 NavMesh를 굽는다.
+/// Tools > Hop-Up > Bake Bot NavMesh: MainGame 농장 바닥(Ground) 위에 농사 봇이 다닐 NavMesh를 굽는다.
 /// 바닥 위 -1~+5m만 굽고(위쪽 지대는 제외), 콜라이더만 장애물로 본다(MapDecor: 건물·큰 바위만 콜라이더, 나무·풀은 통과).
 /// 장식·벽·밭 배치를 바꾸면 다시 실행. 설치된 발판은 PlacedPlatform의 NavMeshObstacle이 실시간으로 구멍을 낸다.
 /// 배치 실행: Unity -batchmode -projectPath . -executeMethod BotNavMeshMenu.BuildAndSave -quit
@@ -16,7 +16,7 @@ using UnityEngine.AI;
 public static class BotNavMeshMenu
 {
     const string ScenePath = "Assets/MainGame.unity";
-    const string GroundName = "Plane";        // FarmWallsMenu와 같은 농장 바닥
+    const string GroundName = "Ground";       // FarmWallsMenu와 같은 농장 바닥(e53f3e5에서 Plane → Ground로 이름이 바뀜)
     const string RootName = "BotNavMesh";
     const string AssetPath = "Assets/MainGame/NavMesh-BotNavMesh.asset";  // Unity 기본 규칙: 씬 이름 폴더
     const float Below = 1f, Above = 5f;
