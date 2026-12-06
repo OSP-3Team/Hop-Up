@@ -5,13 +5,14 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 /// <summary>
-/// Tools > Farm Bot Test Scene: 농사 봇 동작 확인용 씬을 만든다(EconomyHub 1, 밭 시작 칸 수(farm.startPlotCount)만큼, 봇 2대, 가로막이 1, NavMesh, 카메라).
+/// Tools > Farm Bot Test Scene: 농사 봇 동작 확인용 씬을 만든다(EconomyHub 1, 밭 시작 칸 수(farm.startPlotCount)만큼, Bot.prefab 봇 2대, 가운데만 뚫린 벽 2개, NavMesh, 카메라).
 /// 플레이 후 봇 인스펙터의 ⋮ 메뉴(Debug: ...)로 보유·씨앗 투입·수확을 시험한다.
 /// </summary>
 public static class FarmBotTestSceneMenu
 {
     const string Folder = "Assets/Scenes/BotTest";
     const string ScenePath = Folder + "/BotTest.unity";
+    const string BotPrefabPath = "Assets/Prefabs/Bot.prefab";
     const int BotCount = 2;
     const float PlotSpacing = 2f;
 
@@ -37,7 +38,6 @@ public static class FarmBotTestSceneMenu
         Material empty = SaveMaterial("PlotEmpty", new Color(0.6f, 0.45f, 0.3f));
         Material growing = SaveMaterial("PlotGrowing", new Color(0.3f, 0.8f, 0.3f));
         Material ready = SaveMaterial("PlotReady", new Color(1f, 0.55f, 0.1f));
-        Material bot = SaveMaterial("Bot", new Color(0.3f, 0.5f, 1f));
 
         new GameObject("EconomyHub").AddComponent<EconomyHub>();
 
@@ -58,15 +58,13 @@ public static class FarmBotTestSceneMenu
         for (int i = 0; i < BotCount; i++)
         {
             float x = i == 0 ? -2f : (plotCount - 1) * PlotSpacing + 2f;  // 밭 양쪽 끝에서 출발
-            CreateBot(i, new Vector3(x, 1f, 4f), bot, cam.transform.rotation);
+            CreateBot(i, new Vector3(x, 1f, 4f));
         }
 
-        // 봇 출발 줄(z=4)과 밭 줄(z=0) 사이 가로막이: 봇이 끝을 돌아 밭에 가는지 확인용
-        GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        wall.name = "Obstacle";
-        wall.transform.position = new Vector3((plotCount - 1) * PlotSpacing * 0.5f, 0.5f, 2f);
-        wall.transform.localScale = new Vector3((plotCount - 1) * PlotSpacing + 2f, 1f, 0.4f);  // 첫 칸-1m ~ 끝 칸+1m: 출발점→가까운 칸 직선을 막음
-        wall.GetComponent<Renderer>().sharedMaterial = soil;
+        // 봇 출발 줄(z=4)과 밭 줄(z=0) 사이 z=2에 벽 두 개, 가운데 2m만 틈 → 봇이 벽을 돌아 밭에 가는지 확인용
+        float mid = (plotCount - 1) * PlotSpacing * 0.5f;
+        CreateWall("Obstacle_L", mid - 3f, soil);
+        CreateWall("Obstacle_R", mid + 3f, soil);
 
         BotNavMeshMenu.Bake(plane, Folder + "/NavMesh.asset");
 
@@ -105,31 +103,25 @@ public static class FarmBotTestSceneMenu
         return go;
     }
 
-    static void CreateBot(int index, Vector3 pos, Material mat, Quaternion faceCamera)
+    static void CreateWall(string name, float x, Material mat)
     {
-        GameObject bot = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        wall.name = name;
+        wall.transform.position = new Vector3(x, 0.5f, 2f);
+        wall.transform.localScale = new Vector3(4f, 1f, 0.4f);
+        wall.GetComponent<Renderer>().sharedMaterial = mat;
+    }
+
+    // 게임과 같은 Bot.prefab(모델·애니메이션·머리 위 문구)을 놓아 테스트 씬에서도 같은 봇을 확인한다
+    static void CreateBot(int index, Vector3 pos)
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BotPrefabPath);
+        var bot = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
         bot.name = "Bot" + index;
         bot.transform.position = pos;
-        bot.GetComponent<Renderer>().sharedMaterial = mat;
 
-        var labelGo = new GameObject("StatusLabel");
-        labelGo.transform.SetParent(bot.transform, false);
-        labelGo.transform.localPosition = new Vector3(0f, 1.6f, 0f);
-        labelGo.transform.rotation = faceCamera;
-        TextMesh label = labelGo.AddComponent<TextMesh>();
-        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        label.font = font;
-        labelGo.GetComponent<MeshRenderer>().sharedMaterial = font.material;
-        label.fontSize = 48;
-        label.characterSize = 0.06f;
-        label.anchor = TextAnchor.LowerCenter;
-        label.alignment = TextAlignment.Center;
-        label.color = Color.black;
-
-        FarmBot farmBot = bot.AddComponent<FarmBot>();
-        var so = new SerializedObject(farmBot);
+        var so = new SerializedObject(bot.GetComponent<FarmBot>());
         so.FindProperty("botIndex").intValue = index;
-        so.FindProperty("statusLabel").objectReferenceValue = label;
         so.FindProperty("showStateInLabel").boolValue = true;
         so.ApplyModifiedPropertiesWithoutUndo();
     }

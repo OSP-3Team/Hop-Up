@@ -242,13 +242,7 @@ namespace HopUp.FarmEconomy.Tests
             Box("Ground", new Vector3(3f, -0.5f, 1f), new Vector3(20f, 1f, 20f));
             var wall = new Bounds(new Vector3(3f, 0.5f, 2f), new Vector3(8f, 1f, 0.4f));
             Box("Wall", wall.center, wall.size);
-            Physics.SyncTransforms();  // 방금 만든 콜라이더의 위치·크기를 굽기 전에 반영
-            var sources = new System.Collections.Generic.List<NavMeshBuildSource>();
-            var area = new Bounds(new Vector3(3f, 0f, 1f), new Vector3(22f, 6f, 22f));
-            NavMeshBuilder.CollectSources(area, ~0, NavMeshCollectGeometry.PhysicsColliders, 0, false,
-                new System.Collections.Generic.List<NavMeshBuildMarkup>(), false, sources);
-            NavMeshData data = NavMeshBuilder.BuildNavMeshData(NavMesh.GetSettingsByID(0), sources, area, Vector3.zero, Quaternion.identity);
-            navMesh = NavMesh.AddNavMeshData(data);
+            BakeNavMesh();
 
             FarmBot bot = SpawnBot(0, new Vector3(0.5f, 1f, 4f));  // 칸0까지 직선은 z=2에서 x=0.25 → 벽 안
             yield return null;
@@ -266,7 +260,43 @@ namespace HopUp.FarmEconomy.Tests
             Assert.AreEqual(PlotPhase.Growing, Plot(0).Phase, "벽을 돌아 칸0에 심어야 함");
         }
 
+        [UnityTest]
+        public IEnumerator Bot_PlantingWhileHarvestBlocked_NotShownAsBlocked()
+        {
+            // 칸3(x=6)을 벽 네 개로 둘러싸 갈 수 없게 하고 다 자라게 한다. 칸0~2는 비어 있고 갈 수 있다
+            Box("Ground", new Vector3(3f, -0.5f, 1f), new Vector3(20f, 1f, 20f));
+            Box("WallN", new Vector3(6f, 0.5f, 1.2f), new Vector3(2.8f, 1f, 0.4f));
+            Box("WallS", new Vector3(6f, 0.5f, -1.2f), new Vector3(2.8f, 1f, 0.4f));
+            Box("WallW", new Vector3(4.8f, 0.5f, 0f), new Vector3(0.4f, 1f, 2.8f));
+            Box("WallE", new Vector3(7.2f, 0.5f, 0f), new Vector3(0.4f, 1f, 2.8f));
+            BakeNavMesh();
+            hub.Field.TryPlant(3, "normal", true);
+            hub.Field.Tick(100000f);
+
+            FarmBot bot = SpawnBot(0, new Vector3(-2f, 1f, 3f));
+            yield return null;
+            Assert.IsNotNull(bot.GetComponent<NavMeshAgent>(), "NavMesh 위면 에이전트로 움직여야 함");
+            hub.Inventory.TryAdd("seed_normal", 1);
+            bot.InsertSeeds("seed_normal", 1);
+
+            yield return WaitUntil(() => bot.Current == FarmBot.State.Moving);
+            Assert.IsFalse(bot.Blocked, "심으러 가는 중인데 길 막힘으로 표시됨");
+            // 씨앗을 다 쓰면 남은 일은 막힌 수확뿐 → 이때는 길 막힘이 맞다
+            yield return WaitUntil(() => bot.Model.SeedCount == 0 && bot.Current == FarmBot.State.Idle && bot.Blocked);
+        }
+
         NavMeshDataInstance navMesh;
+
+        void BakeNavMesh()
+        {
+            Physics.SyncTransforms();  // 방금 만든 콜라이더의 위치·크기를 굽기 전에 반영
+            var sources = new System.Collections.Generic.List<NavMeshBuildSource>();
+            var area = new Bounds(new Vector3(3f, 0f, 1f), new Vector3(22f, 6f, 22f));
+            NavMeshBuilder.CollectSources(area, ~0, NavMeshCollectGeometry.PhysicsColliders, 0, false,
+                new System.Collections.Generic.List<NavMeshBuildMarkup>(), false, sources);
+            NavMeshData data = NavMeshBuilder.BuildNavMeshData(NavMesh.GetSettingsByID(0), sources, area, Vector3.zero, Quaternion.identity);
+            navMesh = NavMesh.AddNavMeshData(data);
+        }
 
         GameObject Box(string name, Vector3 pos, Vector3 size)
         {

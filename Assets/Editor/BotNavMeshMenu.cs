@@ -40,36 +40,11 @@ public static class BotNavMeshMenu
             EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
     }
 
-    /// <summary>
-    /// 손으로 고친 BotTest 씬을 다시 만들지 않고 장애물(없을 때만)을 넣고 NavMesh를 굽는다: -executeMethod BotNavMeshMenu.BuildBotTestAndSave
-    /// 장애물: 봇 줄(z=4)과 밭 줄(z=0) 사이 z=2에 벽 두 개, 가운데(x 2~4)만 틈 → 양쪽 봇이 가운데로 돌아 들어가야 함
-    /// </summary>
-    public static void BuildBotTestAndSave()
-    {
-        EditorSceneManager.OpenScene("Assets/Scenes/BotTest/BotTest.unity");
-        var soil = AssetDatabase.LoadAssetAtPath<Material>("Assets/Scenes/BotTest/Soil.mat");
-        Obstacle("Obstacle_L", new Vector3(0f, 0.5f, 2f), new Vector3(4f, 1f, 0.4f), soil);
-        Obstacle("Obstacle_R", new Vector3(6f, 0.5f, 2f), new Vector3(4f, 1f, 0.4f), soil);
-        if (Bake(GameObject.Find("Ground"), "Assets/Scenes/BotTest/NavMesh.asset") == null) return;
-        LogBotPaths();
-        EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
-    }
-
     /// <summary>MainGame 봇이 구운 NavMesh 위에서 출발하는지 로그로 확인(저장 안 함): -executeMethod BotNavMeshMenu.CheckMainGame</summary>
     public static void CheckMainGame()
     {
         EditorSceneManager.OpenScene(ScenePath);
         LogBotPaths();
-    }
-
-    static void Obstacle(string name, Vector3 pos, Vector3 size, Material mat)
-    {
-        if (GameObject.Find(name) != null) return;  // 이미 있으면(손으로 옮겼을 수도) 건드리지 않음
-        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        go.name = name;
-        go.transform.position = pos;
-        go.transform.localScale = size;
-        if (mat != null) go.GetComponent<Renderer>().sharedMaterial = mat;
     }
 
     // 굽기 확인용: 봇마다 가장 가까운 밭까지 경로 상태·길이를 로그로 남긴다(직선거리보다 길면 돌아가는 것)

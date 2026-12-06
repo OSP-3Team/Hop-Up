@@ -196,6 +196,7 @@ namespace HopUp.FarmEconomy
             }
 
             Reserved[best] = this;
+            Blocked = false;  // 수확 칸이 막혔어도 심으러 갈 곳은 찾았으면 "길 막힘"이 아니다
             target = best;
             harvestJob = harvest;
             Current = State.Moving;
@@ -357,7 +358,7 @@ namespace HopUp.FarmEconomy
             return a.Length == 0 ? b : b.Length == 0 ? a : a + "\n" + b;
         }
 
-        // ───────── 봇 한 대 기준 창구(지금은 아래 디버그 메뉴만 씀. 게임 UI는 FarmBotService를 직접 부름) ─────────
+        // ───────── 봇 한 대 기준 창구(아래 디버그 메뉴와 PlayMode 테스트가 씀. 게임 UI는 FarmBotService를 직접 부름) ─────────
 
         public SeedInsertResult InsertSeeds(string seedItemId, int heldCount)
         {
