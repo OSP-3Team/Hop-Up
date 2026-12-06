@@ -112,6 +112,24 @@ namespace HopUp.FarmEconomy.Tests
         }
 
         [UnityTest]
+        public IEnumerator UnownedBot_HiddenAndNotSolid_UntilBought()
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Capsule);  // Bot.prefab처럼 몸에 렌더러·콜라이더
+            spawned.Add(go);
+            go.SetActive(false);
+            go.AddComponent<FarmBot>();
+            go.SetActive(true);
+            yield return null;
+            Assert.IsFalse(go.GetComponent<Renderer>().enabled, "보유하지 않은 봇이 보임");
+            Assert.IsFalse(go.GetComponent<Collider>().enabled, "보유하지 않은 봇에 부딪힘");
+
+            hub.Shop.RestoreBots(1);
+            yield return null;
+            Assert.IsTrue(go.GetComponent<Renderer>().enabled);
+            Assert.IsTrue(go.GetComponent<Collider>().enabled);
+        }
+
+        [UnityTest]
         public IEnumerator Bot_IgnoresLockedPlots()
         {
             FarmBot bot = SpawnBot(0, new Vector3(-2f, 0f, 3f));

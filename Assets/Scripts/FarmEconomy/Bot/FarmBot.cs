@@ -6,7 +6,7 @@ namespace HopUp.FarmEconomy
 {
     /// <summary>
     /// 씬에 놓는 농사 봇 한 대(AI-01~03 상태 머신). 데이터는 EconomyHub.Bots.Get(botIndex)가 가진다.
-    /// 최대 봇 수(shop.maxBots, 지금 2)만큼 배치하고 botIndex를 0부터 맞춘다. 보유하지 않은 번호의 봇은 visualRoot를 끄고 쉰다.
+    /// 최대 봇 수(shop.maxBots, 지금 2)만큼 배치하고 botIndex를 0부터 맞춘다. 보유하지 않은 번호의 봇은 렌더러·콜라이더를 끄고(안 보이고 부딪히지 않음) 쉰다.
     /// 상태: 대기 → (예약) → 이동 → 심기/수확 → 대기. 다음 할 일은 대기에서만 고른다.
     /// 이동·작업에 실패한 칸은 failCooldown초 동안 그 봇이 다시 고르지 않는다.
     /// 씨앗 넣기·빼기와 당근 받기는 인벤토리 창의 BotListUI가 FarmBotService로 직접 한다(월드에서 봇을 직접 만지지 않음).
@@ -21,8 +21,6 @@ namespace HopUp.FarmEconomy
         static readonly Dictionary<int, FarmBot> Reserved = new Dictionary<int, FarmBot>();
 
         [SerializeField] int botIndex;
-        [Tooltip("보유한 봇일 때만 켜지는 모델 루트(선택)")]
-        [SerializeField] GameObject visualRoot;
         [Tooltip("머리 위 문구(선택). 씨앗이 없으면 \"씨앗 없음\"")]
         [SerializeField] TextMesh statusLabel;
         [SerializeField] bool showStateInLabel;
@@ -44,6 +42,9 @@ namespace HopUp.FarmEconomy
         // 칸 index → 다시 고를 수 있는 Time.time. 봇별 기록이라 다른 봇은 그 칸을 고를 수 있다
         readonly Dictionary<int, float> failedUntil = new Dictionary<int, float>();
         bool harvestJob;
+        Renderer[] renderers;
+        Collider[] colliders;
+        bool shown = true;  // 씬에 놓인 그대로(보임)에서 시작
         float timer;
 
         public int BotIndex { get { return botIndex; } }
@@ -98,6 +99,15 @@ namespace HopUp.FarmEconomy
             agent.autoBraking = true;
         }
 
+        // 오브젝트 자체를 끄면 이 스크립트도 멈춰 구매를 못 알아채므로, 보이는 것·부딪히는 것만 끈다
+        void SetShown(bool on)
+        {
+            shown = on;
+            if (renderers == null) { renderers = GetComponentsInChildren<Renderer>(true); colliders = GetComponentsInChildren<Collider>(true); }
+            foreach (Renderer r in renderers) r.enabled = on;
+            foreach (Collider c in colliders) c.enabled = on;
+        }
+
         bool AgentReady { get { return agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh; } }
 
         void OnDestroy()
@@ -111,7 +121,7 @@ namespace HopUp.FarmEconomy
         void Update()
         {
             model = hub.Bots.Get(botIndex);  // 구매·불러오기로 보유 여부가 바뀔 수 있음
-            if (visualRoot != null && visualRoot.activeSelf != (model != null)) visualRoot.SetActive(model != null);
+            if (shown != (model != null)) SetShown(model != null);
             if (model == null && Current != State.Idle) EnterIdle();  // 에이전트를 끄기 전에 경로를 지운다
             // 보유하지 않은 봇(보이지 않음)이 다른 봇의 회피 대상이 되지 않게 끈다
             if (agent != null && agent.enabled != (model != null)) agent.enabled = model != null;

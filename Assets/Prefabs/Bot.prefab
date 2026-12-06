@@ -233,9 +233,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HopUp.FarmEconomy::HopUp.FarmEconomy.FarmBot
   botIndex: 0
-  visualRoot: {fileID: 0}
   statusLabel: {fileID: 8090658367036734143}
-  showStateInLabel: 1
+  showStateInLabel: 0
   moveSpeed: 2
   workSeconds: 1
   thinkInterval: 0.5

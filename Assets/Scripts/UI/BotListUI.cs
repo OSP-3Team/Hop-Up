@@ -124,7 +124,10 @@ namespace Project.UI
         private void OnCollectClicked(int botIndex)
         {
             int amount = hub.Bots.CollectCarrots(botIndex);
-            SetMessage(amount > 0 ? $"당근 {amount}개를 받았어요" : "받을 당근이 없어요");
+            // 인벤토리에 들어가는 만큼만 받는다: 0개면 가득 찬 것(버튼은 봇에 당근이 있을 때만 켜짐)
+            int left = hub.Bots.Get(botIndex)?.Carrots.Total ?? 0;
+            if (amount == 0) SetMessage("인벤토리가 가득 찼어요");
+            else SetMessage(left > 0 ? $"당근 {amount}개를 받았어요. 인벤토리가 가득 차서 {left}개는 봇에 남았어요" : $"당근 {amount}개를 받았어요");
         }
 
         private void SetMessage(string message)
