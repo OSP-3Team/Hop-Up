@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Project.Inventory.ItemData
   id: carrot_normal
   displayName: "\uB2F9\uADFC"
-  icon: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
-  heldPrefab: {fileID: 0}
+  icon: {fileID: 21300000, guid: baf98a19e8280704ebfdef6253629173, type: 3}
+  heldPrefab: {fileID: 4233187700926118200, guid: c08390701a9ae28478942deae1754a41, type: 3}
   category: 2
   maxStack: 10
