@@ -3963,9 +3963,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Project.Shop.ShopWindowUI
   inventory: {fileID: 1312631788}
   slotIcon: {fileID: 0}
-  botIcon: {fileID: 0}
-  plotIcon: {fileID: 0}
-  carrotIcon: {fileID: 0}
+  botIcon: {fileID: 21300000, guid: 619c12ee7a775a547b6e2e5ea16c123a, type: 3}
+  plotIcon: {fileID: 21300000, guid: 0d8f5aab9cf9b504d92f3ac5ca1d6783, type: 3}
+  carrotIcon: {fileID: 21300000, guid: baf98a19e8280704ebfdef6253629173, type: 3}
   windowRoot: {fileID: 391541208}
   tabButtons:
   - {fileID: 1115170742}
@@ -15592,7 +15592,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 1bc47da6cc3f9f0668935eaf6fdee314, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 58e4d53bf0cbd2840bee1e7256d5743e, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
