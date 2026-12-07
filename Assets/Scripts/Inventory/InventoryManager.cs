@@ -228,5 +228,12 @@ namespace Project.Inventory
             return item;
         }
         
+        // 테스트용: Play 중 InventoryManager의 ⋮ 메뉴에서 실행하면 음식 4종을 1개씩 넣는다 (요리 기능 완성 전 손 모델·아이콘 확인용)
+        [ContextMenu("Debug: 음식 4종 1개씩 넣기")]
+        private void DebugAddFoods()
+        {
+            foreach (string id in new[] { "food_carrot_juice", "food_carrot_soup", "food_fast_carrot_stew", "food_golden_carrot_pie" })
+                TryAdd(id, 1);
+        }
     }
 }
