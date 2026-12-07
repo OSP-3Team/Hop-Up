@@ -201,13 +201,15 @@ namespace Project.EditorTools
                 SetColor(so, "disabledTextColor", new Color(Cream.r, Cream.g, Cream.b, 0.35f));
                 so.ApplyModifiedProperties();
             }
-            // 강조 버튼의 글씨는 남색 (MenuButtonFx가 없을 때도 보이도록)
+            // 강조 버튼의 글씨는 남색 + 굵게 (MenuButtonFx가 없을 때도 보이도록,
+            // 밝은 바탕 위 어두운 글씨는 Linear 색 공간에서 가늘어 보여서 굵게 함)
             if (primary)
             {
                 foreach (TMP_Text label in b.GetComponentsInChildren<TMP_Text>(true))
                 {
                     Undo.RecordObject(label, "밤하늘 스타일");
                     label.color = Navy;
+                    label.fontStyle |= FontStyles.Bold;
                     EditorUtility.SetDirty(label);
                 }
             }

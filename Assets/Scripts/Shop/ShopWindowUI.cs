@@ -283,7 +283,12 @@ namespace Project.Shop
 
                 // 탭 글씨 색 (주황 바탕 위에서는 남색으로 읽히게)
                 var label = tabButtons[i].GetComponentInChildren<TMP_Text>(true);
-                if (label != null) label.color = selected ? selectedTabTextColor : normalTabTextColor;
+                if (label != null)
+                {
+                    label.color = selected ? selectedTabTextColor : normalTabTextColor;
+                    // 밝은 바탕 위 어두운 글씨는 Linear 색 공간에서 가늘어 보이므로 선택된 탭만 굵게
+                    label.fontStyle = selected ? (label.fontStyle | FontStyles.Bold) : (label.fontStyle & ~FontStyles.Bold);
+                }
             }
         }
     }
