@@ -22,7 +22,13 @@ namespace Project.EditorTools
         private static readonly Color Gold = Hex("E8C27A");
         private static readonly Color Orange = Hex("F0892B");
         private static readonly Color Navy = Hex("14203A");
-        private static readonly Color Dim = new Color(0.02f, 0.03f, 0.09f, 0.55f);
+        private static readonly Color Dim = new Color(0.02f, 0.03f, 0.09f, 0.8f);
+
+        // 이 프로젝트는 리니어 색 공간이라 옅은 반투명색이 훨씬 밝게 보인다.
+        // 그래서 '남색 창 위에 얹었을 때 보일 색'을 거의 불투명하게 직접 지정한다.
+        private static readonly Color Track = new Color(0.204f, 0.231f, 0.286f, 1f);      // 슬라이더 홈
+        private static readonly Color ScrollTrack = new Color(0.15f, 0.17f, 0.24f, 1f);  // 목록 스크롤 홈
+        private static readonly Color ScrollGrip = new Color(0.31f, 0.43f, 0.55f, 1f);   // 목록 스크롤 손잡이
 
         // 그림 이름 → 9-slice 테두리 두께(픽셀). 0이면 늘이지 않는 그림
         private static readonly Dictionary<string, int> SpriteBorders = new Dictionary<string, int>
@@ -71,7 +77,7 @@ namespace Project.EditorTools
             Transform bg = s.transform.Find("Background");
             if (bg != null && bg.TryGetComponent(out Image bgImg))
             {
-                SetImage(bgImg, "UI_Pill", new Color(1f, 1f, 1f, 0.12f), handled);
+                SetImage(bgImg, "UI_Pill", Track, handled);
                 CenterBar((RectTransform)bg, 14f);
             }
 
@@ -118,9 +124,9 @@ namespace Project.EditorTools
                         SetImage(itemBg, "UI_Round", Color.white, handled);
                         ColorBlock c = item.colors;
                         c.normalColor = new Color(1f, 1f, 1f, 0f);
-                        c.highlightedColor = new Color(Orange.r, Orange.g, Orange.b, 0.35f);
-                        c.pressedColor = new Color(Orange.r, Orange.g, Orange.b, 0.55f);
-                        c.selectedColor = new Color(1f, 1f, 1f, 0.08f);
+                        c.highlightedColor = new Color(0.38f, 0.25f, 0.18f, 1f);
+                        c.pressedColor = new Color(0.55f, 0.35f, 0.19f, 1f);
+                        c.selectedColor = new Color(0.13f, 0.17f, 0.25f, 1f);
                         item.colors = c;
                         EditorUtility.SetDirty(item);
                     }
@@ -129,9 +135,9 @@ namespace Project.EditorTools
 
                 foreach (Scrollbar bar in d.template.GetComponentsInChildren<Scrollbar>(true))
                 {
-                    if (bar.TryGetComponent(out Image track)) SetImage(track, "UI_Pill", new Color(1f, 1f, 1f, 0.08f), handled);
+                    if (bar.TryGetComponent(out Image track)) SetImage(track, "UI_Pill", ScrollTrack, handled);
                     if (bar.handleRect != null && bar.handleRect.TryGetComponent(out Image grip))
-                        SetImage(grip, "UI_Pill", new Color(0.56f, 0.76f, 0.92f, 0.5f), handled);
+                        SetImage(grip, "UI_Pill", ScrollGrip, handled);
                 }
 
                 // 마스크용 Viewport 그림은 그대로 둔다
@@ -159,7 +165,10 @@ namespace Project.EditorTools
 
         private static void StyleButton(Button b, HashSet<Graphic> handled, StringBuilder log)
         {
-            if (b.targetGraphic is Image img) SetImage(img, "UI_GlassField", Color.white, handled);
+            // 그림이 UI_Round인 버튼은 '강조 버튼'(닫기·구매 등): 주황 바탕 + 남색 글씨로 맞춤
+            bool primary = b.targetGraphic is Image cur && cur.sprite == Load("UI_Round");
+            if (b.targetGraphic is Image img)
+                SetImage(img, primary ? "UI_Round" : "UI_GlassField", primary ? Orange : Color.white, handled);
 
             ColorBlock c = b.colors;
             c.normalColor = Color.white;
@@ -175,12 +184,12 @@ namespace Project.EditorTools
             if (fx != null)
             {
                 var so = new SerializedObject(fx);
-                SetColor(so, "normalTextColor", Cream);
-                SetColor(so, "hoverTextColor", Orange);
+                SetColor(so, "normalTextColor", primary ? Navy : Cream);
+                SetColor(so, "hoverTextColor", primary ? Color.white : Orange);
                 SetColor(so, "disabledTextColor", new Color(Cream.r, Cream.g, Cream.b, 0.35f));
                 so.ApplyModifiedProperties();
             }
-            log.AppendLine($"버튼: {Path(b.transform)}");
+            log.AppendLine($"{(primary ? "강조 버튼" : "버튼")}: {Path(b.transform)}");
         }
 
         // 그림이 없는 Image: 화면 전체를 덮으면 어둡게 깔리는 판, 아니면 유리판 창
@@ -191,6 +200,9 @@ namespace Project.EditorTools
 
             var rt = (RectTransform)img.transform;
             bool fullScreen = rt.anchorMin == Vector2.zero && rt.anchorMax == Vector2.one && rt.sizeDelta == Vector2.zero;
+
+            // 구분선처럼 얇거나 작은 그림은 판이 아니므로 건드리지 않음
+            if (!fullScreen && (rt.rect.width < 60f || rt.rect.height < 60f)) return;
 
             Undo.RecordObject(img, "밤하늘 스타일");
             if (fullScreen)
