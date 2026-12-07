@@ -1118,6 +1118,7 @@ GameObject:
   - component: {fileID: 120286349}
   - component: {fileID: 120286352}
   - component: {fileID: 120286353}
+  - component: {fileID: 120286354}
   m_Layer: 0
   m_Name: GameSystems
   m_TagString: Untagged
@@ -1233,6 +1234,22 @@ MonoBehaviour:
   duration: 0.5
   color: {r: 0.9, g: 0, b: 0, a: 1}
   sortingOrder: 100
+--- !u!114 &120286354
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 120286348}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64dff68af6396bd49b60a2acdaebd083, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WaterEffectPlayer
+  effectPrefab: {fileID: 6682853211497615308, guid: fde1fba58b136c34aa434b907e45dcd3, type: 3}
+  heightAbovePlot: 1
+  lifetime: 2
+  debugLog: 1
 --- !u!1 &135742757
 GameObject:
   m_ObjectHideFlags: 0
