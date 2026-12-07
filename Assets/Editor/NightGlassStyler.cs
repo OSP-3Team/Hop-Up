@@ -179,10 +179,10 @@ namespace Project.EditorTools
             b.colors = c;
             EditorUtility.SetDirty(b);
 
-            // 마우스를 올렸을 때 글씨 색 (MenuButtonFx가 있을 때만)
-            Component fx = b.GetComponent("MenuButtonFx");
-            if (fx != null)
+            // 마우스를 올렸을 때 글씨 색 (MenuButtonFx가 버튼이나 그 자식 글씨에 있을 때만)
+            foreach (MonoBehaviour fx in b.GetComponentsInChildren<MonoBehaviour>(true))
             {
+                if (fx == null || fx.GetType().Name != "MenuButtonFx") continue;
                 var so = new SerializedObject(fx);
                 SetColor(so, "normalTextColor", primary ? Navy : Cream);
                 SetColor(so, "hoverTextColor", primary ? Color.white : Orange);
