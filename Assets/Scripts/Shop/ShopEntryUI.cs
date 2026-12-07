@@ -15,6 +15,10 @@ namespace Project.Shop
 
         [SerializeField] private Color normalColor = new Color(0.22f, 0.22f, 0.25f, 1f);
         [SerializeField] private Color selectedColor = new Color(0.4f, 0.32f, 0.12f, 1f);
+        [SerializeField, Tooltip("평소 바탕 그림 (비워 두면 그림은 그대로 두고 색만 바꿈)")]
+        private Sprite normalSprite;
+        [SerializeField, Tooltip("선택된 바탕 그림")]
+        private Sprite selectedSprite;
         [SerializeField] private Color priceNormalColor = Color.white;
         [SerializeField] private Color priceShortColor = new Color(1f, 0.3f, 0.3f, 1f); // 코인 부족
 
@@ -43,6 +47,9 @@ namespace Project.Shop
         public void SetSelected(bool selected)
         {
             background.color = selected ? selectedColor : normalColor;
+
+            Sprite sprite = selected ? selectedSprite : normalSprite;
+            if (sprite != null) background.sprite = sprite;
         }
 
         // 코인이 모자라면 가격을 빨간색으로

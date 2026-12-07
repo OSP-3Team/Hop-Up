@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using HopUp.FarmEconomy;
 using Project.Inventory;
 using Project.UI;
@@ -31,6 +32,12 @@ namespace Project.Shop
 
         [SerializeField] private Color normalTabColor = new Color(0.25f, 0.25f, 0.28f, 1f);
         [SerializeField] private Color selectedTabColor = new Color(0.95f, 0.75f, 0.2f, 1f);
+        [SerializeField, Tooltip("평소 탭 그림 (비워 두면 그림은 그대로 두고 색만 바꿈)")]
+        private Sprite normalTabSprite;
+        [SerializeField, Tooltip("선택된 탭 그림")]
+        private Sprite selectedTabSprite;
+        [SerializeField] private Color normalTabTextColor = Color.white;
+        [SerializeField] private Color selectedTabTextColor = Color.white;
 
         private readonly List<ShopEntryUI> entryUIs = new List<ShopEntryUI>();
         private readonly Dictionary<ShopEntry, ShopItem> itemOf = new Dictionary<ShopEntry, ShopItem>();
@@ -263,9 +270,25 @@ namespace Project.Shop
         {
             for (int i = 0; i < tabButtons.Length; i++)
             {
+                bool selected = i == (int)currentCategory;
+
+                // 탭 바탕: 색과 그림 (그림 칸이 비어 있으면 색만)
                 var image = tabButtons[i].targetGraphic as Image;
                 if (image != null)
-                    image.color = (i == (int)currentCategory) ? selectedTabColor : normalTabColor;
+                {
+                    image.color = selected ? selectedTabColor : normalTabColor;
+                    Sprite sprite = selected ? selectedTabSprite : normalTabSprite;
+                    if (sprite != null) image.sprite = sprite;
+                }
+
+                // 탭 글씨 색 (주황 바탕 위에서는 남색으로 읽히게)
+                var label = tabButtons[i].GetComponentInChildren<TMP_Text>(true);
+                if (label != null)
+                {
+                    label.color = selected ? selectedTabTextColor : normalTabTextColor;
+                    // 밝은 바탕 위 어두운 글씨는 Linear 색 공간에서 가늘어 보이므로 선택된 탭만 굵게
+                    label.fontStyle = selected ? (label.fontStyle | FontStyles.Bold) : (label.fontStyle & ~FontStyles.Bold);
+                }
             }
         }
     }
