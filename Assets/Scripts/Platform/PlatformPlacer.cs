@@ -53,7 +53,12 @@ public class PlatformPlacer : MonoBehaviour
     private bool useInventory = false;
 
     [Header("설치 위치")]
-    [SerializeField] private float placeDistance = 2.5f;   // 에임 방향으로 이만큼 앞에 설치 (3m 이내로 유지)
+    [SerializeField, Tooltip("미리보기·설치의 최대 거리(m). 마우스 휠로 이 거리까지 멀어질 수 있음")]   // [휠]
+    private float placeDistance = 2.5f;   // 에임 방향으로 이만큼 앞에 설치 (휠 조정의 최대 거리)
+    [SerializeField, Min(0f), Tooltip("휠로 가깝게 당길 수 있는 최소 거리(m)")]   // [휠]
+    private float minPlaceDistance = 1f;   // [휠]
+    [SerializeField, Tooltip("휠 한 칸당 이동 거리(m). 휠을 위로 굴리면 멀어짐. 마이너스로 바꾸면 방향이 반대")]   // [휠]
+    private float wheelStep = 0.25f;   // [휠]
 
     [Header("파괴(선택) 설정")]
     [SerializeField] private float selectDistance = 1.5f;  // 조준 대상 최대 거리 (카메라 기준)
@@ -93,9 +98,12 @@ public class PlatformPlacer : MonoBehaviour
     private bool UseInventoryNow => useInventory || PlatformInventoryLocator.Current != null;
     private bool warnedNoInventory;
 
+    private float currentPlaceDistance;   // [휠] 휠로 조정한 현재 거리. 설치한 뒤에도 유지됨
+
     private void Awake()
     {
         player = GetComponent<PlayerController>();
+        currentPlaceDistance = placeDistance;   // [휠] 처음엔 최대 거리에서 시작
 
         // Camera Pivot이 비었거나 Player 본체가 들어가 있으면 Player 안의 카메라를 자동으로 사용
         if (cameraPivot == null || cameraPivot == transform)
@@ -240,9 +248,15 @@ public class PlatformPlacer : MonoBehaviour
         PreviewInfo preview = GetPreview(ResolvePrefab(kindId));
         ShowOnly(preview);
 
-        // 에임 위치: 카메라 정면(조준선) 방향으로 placeDistance만큼 앞
+        // [휠] 마우스 휠로 미리보기를 에임 방향 앞뒤로 조정 (최소 거리 ~ Place Distance)
+        float scroll = mouse.scroll.ReadValue().y;   // [휠]
+        if (scroll != 0f)   // [휠]
+            currentPlaceDistance += Mathf.Sign(scroll) * wheelStep;   // [휠]
+        currentPlaceDistance = Mathf.Clamp(currentPlaceDistance, Mathf.Min(minPlaceDistance, placeDistance), placeDistance);   // [휠]
+
+        // 에임 위치: 카메라 정면(조준선) 방향으로 currentPlaceDistance만큼 앞
         Vector3 eye = cameraPivot.position;
-        Vector3 pos = eye + cameraPivot.forward * placeDistance;
+        Vector3 pos = eye + cameraPivot.forward * currentPlaceDistance;   // [휠]
         Quaternion rot = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);  // 항상 수평
 
         preview.go.transform.SetPositionAndRotation(pos, rot);
