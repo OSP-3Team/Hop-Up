@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Project.Inventory.ItemData
   id: food_carrot_juice
   displayName: "\uB2F9\uADFC \uC8FC\uC2A4"
-  icon: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
-  heldPrefab: {fileID: 0}
+  icon: {fileID: 21300000, guid: 993d0aca195bcd947813d03427c748fa, type: 3}
+  heldPrefab: {fileID: 8496373576954255015, guid: add7340a49e920340ad586fcbe93c19a, type: 3}
   category: 3
   maxStack: 10
