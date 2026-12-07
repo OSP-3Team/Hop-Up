@@ -168,8 +168,9 @@ namespace Project.Shop
                         category = currentCategory,
                         displayName = $"{crop.name} (보유 {OwnedCount(crop.id)})",
                         price = hub.Sales.GetSellPrice(crop.id),
-                        icon = carrotIcon,
+                        icon = CarrotIconOf(crop.id),
                     };
+
                     AddEntry(entry);
                     sellCropOf[entry] = crop.id;
                 }
@@ -197,6 +198,13 @@ namespace Project.Shop
 
             RefreshPrices();
             RefreshSelection();
+        }
+
+        // 판매 탭: 당근 종류별 아이템 아이콘 (carrot_normal 등). 없으면 Carrot Icon 칸의 기본 아이콘
+        private Sprite CarrotIconOf(string cropId)
+        {
+            ItemData data = inventory != null ? inventory.GetItemData(ItemIds.Carrot(cropId)) : null;
+            return data != null && data.icon != null ? data.icon : carrotIcon;
         }
 
         private void AddEntry(ShopEntry entry)
