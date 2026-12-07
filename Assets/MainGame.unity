@@ -923,7 +923,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC528\uC557/\uC7AC\uB8CC"
+  m_text: "\uC528\uC557"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: bc961992f38c7ce4cb07014fbeb9d502, type: 2}
   m_sharedMaterial: {fileID: -7226104821545067780, guid: bc961992f38c7ce4cb07014fbeb9d502, type: 2}
