@@ -29,11 +29,12 @@ namespace Project.EditorTools
         private static readonly Color Track = new Color(0.204f, 0.231f, 0.286f, 1f);      // 슬라이더 홈
         private static readonly Color ScrollTrack = new Color(0.15f, 0.17f, 0.24f, 1f);  // 목록 스크롤 홈
         private static readonly Color ScrollGrip = new Color(0.31f, 0.43f, 0.55f, 1f);   // 목록 스크롤 손잡이
+        private static readonly Color Warn = Hex("FF7B7B");                                // 코인 부족 등 경고 글씨
 
         // 그림 이름 → 9-slice 테두리 두께(픽셀). 0이면 늘이지 않는 그림
         private static readonly Dictionary<string, int> SpriteBorders = new Dictionary<string, int>
         {
-            { "UI_GlassPanel", 52 }, { "UI_GlassField", 26 }, { "UI_Round", 26 }, { "UI_Pill", 31 },
+            { "UI_GlassPanel", 52 }, { "UI_GlassField", 26 }, { "UI_GlassFieldOn", 26 }, { "UI_Round", 26 }, { "UI_Pill", 31 },
             { "UI_Knob", 0 }, { "UI_Check", 0 }, { "UI_CheckOn", 0 }, { "UI_Chevron", 0 }, { "UI_Star", 0 },
         };
 
@@ -53,14 +54,25 @@ namespace Project.EditorTools
             var log = new StringBuilder();
             var handled = new HashSet<Graphic>(); // 슬라이더 등에서 이미 바꾼 그림은 '판' 규칙에서 건너뜀
 
-            foreach (Slider s in root.GetComponentsInChildren<Slider>(true)) StyleSlider(s, handled, log);
-            foreach (TMP_Dropdown d in root.GetComponentsInChildren<TMP_Dropdown>(true)) StyleDropdown(d, handled, log);
-            foreach (Toggle t in root.GetComponentsInChildren<Toggle>(true))
+            var skipped = new HashSet<string>(); // 안에 들어 있는 다른 프리팹 (따로 열어서 실행해야 함)
+
+            foreach (Slider s in Own(root.GetComponentsInChildren<Slider>(true), skipped)) StyleSlider(s, handled, log);
+            foreach (TMP_Dropdown d in Own(root.GetComponentsInChildren<TMP_Dropdown>(true), skipped)) StyleDropdown(d, handled, log);
+            foreach (Toggle t in Own(root.GetComponentsInChildren<Toggle>(true), skipped))
                 if (t.GetComponentInParent<TMP_Dropdown>(true) == null) StyleToggle(t, handled, log);
-            foreach (Button b in root.GetComponentsInChildren<Button>(true)) StyleButton(b, handled, log);
-            foreach (Image img in root.GetComponentsInChildren<Image>(true))
+            foreach (Button b in Own(root.GetComponentsInChildren<Button>(true), skipped)) StyleButton(b, handled, log);
+            foreach (Image img in Own(root.GetComponentsInChildren<Image>(true), skipped))
                 if (!handled.Contains(img)) StylePanel(img, log);
-            foreach (TMP_Text t in root.GetComponentsInChildren<TMP_Text>(true)) StyleText(t, log);
+            foreach (TMP_Text t in Own(root.GetComponentsInChildren<TMP_Text>(true), skipped)) StyleText(t, log);
+            foreach (MonoBehaviour mb in Own(root.GetComponentsInChildren<MonoBehaviour>(true), skipped)) StyleCodeColors(mb, log);
+
+            if (skipped.Count > 0)
+            {
+                string list = string.Join(", ", skipped);
+                log.AppendLine($"건너뜀(프리팹): {list}");
+                EditorUtility.DisplayDialog("밤하늘 스타일",
+                    $"이 안에 있는 프리팹은 건드리지 않았습니다:\n{list}\n\n그 프리팹을 더블클릭해서 연 뒤 따로 실행해 주세요.", "확인");
+            }
 
             // 프리팹 편집 화면이면 프리팹을, 아니면 씬을 '바뀜'으로 표시해 저장되게 함
             PrefabStage stage = PrefabStageUtility.GetCurrentPrefabStage();
@@ -189,6 +201,16 @@ namespace Project.EditorTools
                 SetColor(so, "disabledTextColor", new Color(Cream.r, Cream.g, Cream.b, 0.35f));
                 so.ApplyModifiedProperties();
             }
+            // 강조 버튼의 글씨는 남색 (MenuButtonFx가 없을 때도 보이도록)
+            if (primary)
+            {
+                foreach (TMP_Text label in b.GetComponentsInChildren<TMP_Text>(true))
+                {
+                    Undo.RecordObject(label, "밤하늘 스타일");
+                    label.color = Navy;
+                    EditorUtility.SetDirty(label);
+                }
+            }
             log.AppendLine($"{(primary ? "강조 버튼" : "버튼")}: {Path(b.transform)}");
         }
 
@@ -233,7 +255,63 @@ namespace Project.EditorTools
             EditorUtility.SetDirty(t);
         }
 
+        // 실행 중에 코드가 칠하는 색·그림 칸을 스타일에 맞춤 (스크립트 이름과 칸 이름으로 찾음)
+        private static void StyleCodeColors(MonoBehaviour mb, StringBuilder log)
+        {
+            if (mb == null) return;
+            var so = new SerializedObject(mb);
+            switch (mb.GetType().Name)
+            {
+                case "ShopWindowUI":   // 상점 탭: 평소엔 유리 상자, 선택하면 주황 + 남색 글씨
+                    SetColor(so, "normalTabColor", Color.white);
+                    SetColor(so, "selectedTabColor", Orange);
+                    SetSprite(so, "normalTabSprite", "UI_GlassField");
+                    SetSprite(so, "selectedTabSprite", "UI_Round");
+                    SetColor(so, "normalTabTextColor", Cream);
+                    SetColor(so, "selectedTabTextColor", Navy);
+                    break;
+                case "ShopEntryUI":    // 상점 항목: 선택하면 주황 테두리, 가격은 금색, 못 사면 빨강
+                    SetColor(so, "normalColor", Color.white);
+                    SetColor(so, "selectedColor", Color.white);
+                    SetSprite(so, "normalSprite", "UI_GlassField");
+                    SetSprite(so, "selectedSprite", "UI_GlassFieldOn");
+                    SetColor(so, "priceNormalColor", Gold);
+                    SetColor(so, "priceShortColor", Warn);
+                    break;
+                case "ShopPurchaseUI": // 구매 결과 안내 글씨
+                    SetColor(so, "okColor", Cream);
+                    SetColor(so, "failColor", Warn);
+                    break;
+                default:
+                    return;
+            }
+            so.ApplyModifiedProperties();
+            log.AppendLine($"코드 색 칸: {Path(mb.transform)} ({mb.GetType().Name})");
+        }
+
         // ───────── 도우미 ─────────
+
+        // 다른 프리팹에 속한 것은 빼고 돌려줌 (씬에서 실행해도 프리팹에 덮어쓴 값이 생기지 않게)
+        private static IEnumerable<T> Own<T>(T[] items, HashSet<string> skipped) where T : Component
+        {
+            foreach (T c in items)
+            {
+                if (c != null && PrefabUtility.IsPartOfPrefabInstance(c))
+                {
+                    GameObject outer = PrefabUtility.GetOutermostPrefabInstanceRoot(c);
+                    skipped.Add(outer != null ? outer.name : c.name);
+                    continue;
+                }
+                yield return c;
+            }
+        }
+
+        private static void SetSprite(SerializedObject so, string field, string sprite)
+        {
+            SerializedProperty p = so.FindProperty(field);
+            if (p != null) p.objectReferenceValue = Load(sprite);
+        }
+
 
         private static void SetImage(Image img, string sprite, Color color, HashSet<Graphic> handled, Image.Type type = Image.Type.Sliced)
         {
