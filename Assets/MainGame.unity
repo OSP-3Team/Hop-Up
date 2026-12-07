@@ -1221,6 +1221,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HitFlashUI
   player: {fileID: 0}
+  birdHitSound: {fileID: 8300000, guid: 9039f37cf94d0974591a869ed4edc57e, type: 3}
+  birdHitVolume: 1
+  meteorHitSound: {fileID: 8300000, guid: 9039f37cf94d0974591a869ed4edc57e, type: 3}
+  meteorHitVolume: 1
+  fallBreakSound: {fileID: 8300000, guid: 7b20de0042f466044ace93ccf43b0f31, type: 3}
+  fallBreakVolume: 1
   flashOnFall: 1
   intensity: 0.5
   thickness: 0.12
@@ -1843,6 +1849,10 @@ PrefabInstance:
     - target: {fileID: 2693931474553527760, guid: af2a7a6239f8d6940a886ac4a876b2d0, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4402056289579811835, guid: af2a7a6239f8d6940a886ac4a876b2d0, type: 3}
+      propertyPath: placeDistance
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 5387538321062996237, guid: af2a7a6239f8d6940a886ac4a876b2d0, type: 3}
       propertyPath: m_Name

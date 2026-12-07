@@ -55,6 +55,9 @@ public class FallController : MonoBehaviour
     /// <summary>[화면효과] 낙하 거리가 Penalty Distance(10m) 이상으로 착지했을 때 (발판 파괴·낙하 방지·땅 착지 모두)</summary>
     public event Action HardFallLanded;   // [화면효과]
 
+    /// <summary>[소리] 낙하로 설치 발판이 부서질 때 (낙하 방지 효과로 유지되거나 땅에 착지하면 호출 안 됨)</summary>
+    public event Action FallPlatformBroken;   // [소리]
+
     // 높이 바(HeightBar)·세이브(SaveManager)가 읽어 가는 값
     public float EndingHeight => endingHeight;
 
@@ -195,6 +198,7 @@ public class FallController : MonoBehaviour
             else
             {
                 platform.Break();
+                FallPlatformBroken?.Invoke();   // [소리]
                 apexHeight = foot;   // 새 낙하를 0m부터 시작
                 Log("착지 " + fallDistance.ToString("F1") + "m 낙하 → 발판 파괴, 새 낙하 시작 (입력 막기 유지)");
 

@@ -156,7 +156,8 @@ public class Obstacle : MonoBehaviour
         }
 
         if (dir.sqrMagnitude < 0.0001f) return;
-        player.AddKnockback(dir.normalized, knockbackDistance);
+        player.AddKnockback(dir.normalized, knockbackDistance,
+            kind == Kind.Bird ? PlayerController.KnockSource.Bird : PlayerController.KnockSource.Meteor);   // [소리] 새/운석 구분
     }
 
     private void Log(string message)

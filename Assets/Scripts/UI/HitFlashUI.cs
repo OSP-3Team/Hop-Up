@@ -7,6 +7,9 @@ using UnityEngine.UI;
 /// GameSystems 오브젝트에 붙입니다. Canvas와 이미지는 스크립트가 직접 만들어서 따로 만들 필요 없음.
 /// Player는 비워 두면 씬에서 PlayerController를 자동으로 찾습니다.
 ///
+/// [소리] 맞았을 때(새/운석 칸 구분)와 낙하로 발판이 부서질 때, Inspector에 넣은 소리를 2D로 재생.
+///        볼륨은 설정창 효과음(SFX) 슬라이더에 연결됨. 낙하 소리는 Flash On Fall 체크와 상관없음.
+///
 /// [빨개지는 때]
 ///  - 장애물(새·운석)에 맞아 밀려날 때 (PlayerController.Knocked)
 ///  - 낙하 거리가 Penalty Distance(10m) 이상으로 착지했을 때 (FallController.HardFallLanded)
@@ -17,6 +20,17 @@ public class HitFlashUI : MonoBehaviour
     [Header("참조")]
     [SerializeField, Tooltip("비워 두면 씬에서 자동으로 찾음")]
     private PlayerController player;
+
+    [Header("소리 (비워 두면 소리 없음)")]   // [소리]
+    [SerializeField, Tooltip("새에 맞았을 때")]
+    private AudioClip birdHitSound;   // [소리]
+    [SerializeField, Range(0f, 1f)] private float birdHitVolume = 1f;   // [소리]
+    [SerializeField, Tooltip("운석에 맞았을 때")]
+    private AudioClip meteorHitSound;   // [소리]
+    [SerializeField, Range(0f, 1f)] private float meteorHitVolume = 1f;   // [소리]
+    [SerializeField, Tooltip("10m 이상 낙하해서 발판이 부서질 때")]
+    private AudioClip fallBreakSound;   // [소리]
+    [SerializeField, Range(0f, 1f)] private float fallBreakVolume = 1f;   // [소리]
 
     [Header("효과")]
     [SerializeField, Tooltip("체크를 끄면 10m 이상 낙하 때는 빨개지지 않음 (장애물에 맞았을 때는 그대로)")]
@@ -37,10 +51,15 @@ public class HitFlashUI : MonoBehaviour
 
     private FallController fall;
     private bool subscribed;
+    private AudioSource audioSource;   // [소리] 2D 재생용
 
     private void Awake()
     {
         BuildUI();
+
+        audioSource = gameObject.AddComponent<AudioSource>();   // [소리]
+        audioSource.playOnAwake = false;   // [소리]
+        audioSource.spatialBlend = 0f;   // [소리] 2D: 내가 맞은 소리라 위치감 불필요
     }
 
     private void Update()
@@ -59,6 +78,7 @@ public class HitFlashUI : MonoBehaviour
     {
         if (player != null) player.Knocked -= OnKnocked;
         if (fall != null) fall.HardFallLanded -= OnHardFall;
+        if (fall != null) fall.FallPlatformBroken -= OnFallPlatformBroken;   // [소리]
         if (texture != null) Destroy(texture);
     }
 
@@ -74,13 +94,33 @@ public class HitFlashUI : MonoBehaviour
 
         fall = player.GetComponent<FallController>();
         if (fall != null) fall.HardFallLanded += OnHardFall;
+        if (fall != null) fall.FallPlatformBroken += OnFallPlatformBroken;   // [소리]
 
         subscribed = true;
     }
 
-    private void OnKnocked()
+    private void OnKnocked(PlayerController.KnockSource source)   // [소리]
     {
         Flash();
+
+        // [소리] 새/운석에 따라 다른 소리
+        if (source == PlayerController.KnockSource.Bird)
+            PlaySound(birdHitSound, birdHitVolume);
+        else if (source == PlayerController.KnockSource.Meteor)
+            PlaySound(meteorHitSound, meteorHitVolume);
+    }
+
+    // [소리] 낙하로 발판이 부서질 때 (화면 효과의 Flash On Fall 체크와는 상관없이 남)
+    private void OnFallPlatformBroken()
+    {
+        PlaySound(fallBreakSound, fallBreakVolume);
+    }
+
+    // [소리] 설정창 효과음(SFX) 볼륨을 곱해서 재생
+    private void PlaySound(AudioClip clip, float volume)
+    {
+        if (clip == null || audioSource == null) return;
+        audioSource.PlayOneShot(clip, volume * Project.Core.GameSettings.SfxVolume);
     }
 
     private void OnHardFall()
