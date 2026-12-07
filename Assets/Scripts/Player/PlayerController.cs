@@ -88,8 +88,11 @@ public class PlayerController : MonoBehaviour
     private float knockbackTimeLeft;   // [넉백]
     private const float KnockbackDuration = 0.25f;   // [넉백] 이 시간(초) 동안 밀려남
 
-    /// <summary>[화면효과] 장애물에 맞아 밀려날 때마다 호출</summary>
-    public event System.Action Knocked;   // [화면효과]
+    /// <summary>[소리] 무엇에 맞아 밀려났는지 (소리를 구분하는 데 사용)</summary>
+    public enum KnockSource { Other, Bird, Meteor }   // [소리]
+
+    /// <summary>[화면효과] 장애물에 맞아 밀려날 때마다 호출 (인자: 맞은 대상)</summary>
+    public event System.Action<KnockSource> Knocked;   // [화면효과][소리]
 
     private void Awake()
     {
@@ -120,7 +123,7 @@ public class PlayerController : MonoBehaviour
     // [넉백] 장애물(새·운석)에 맞았을 때 호출: 수평 방향으로 distance(m)만큼 밀려남
     // =========================================
 
-    public void AddKnockback(Vector3 horizontalDirection, float distance)   // [넉백]
+    public void AddKnockback(Vector3 horizontalDirection, float distance, KnockSource source = KnockSource.Other)   // [넉백][소리]
     {
         horizontalDirection.y = 0f;
         if (horizontalDirection.sqrMagnitude < 0.0001f || distance <= 0f) return;
@@ -129,7 +132,7 @@ public class PlayerController : MonoBehaviour
         knockbackVelocity = horizontalDirection.normalized * (distance / KnockbackDuration);
         knockbackTimeLeft = KnockbackDuration;
 
-        Knocked?.Invoke();   // [화면효과] 맞았다는 신호 (HitFlashUI가 빨간 화면을 보여 줌)
+        Knocked?.Invoke(source);   // [화면효과][소리] 맞았다는 신호 (HitFlashUI가 빨간 화면과 소리를 냄)
     }
 
     // =========================================
