@@ -1413,10 +1413,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 391541209}
     m_Modifications:
-    - target: {fileID: 374892700491455807, guid: c80d3d2098b30524593aae5c79220caa, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4293719287
-      objectReference: {fileID: 0}
     - target: {fileID: 1358318399738254211, guid: c80d3d2098b30524593aae5c79220caa, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1441,10 +1437,6 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 1651309809985184336, guid: c80d3d2098b30524593aae5c79220caa, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4293719287
-      objectReference: {fileID: 0}
     - target: {fileID: 2080539632073332706, guid: c80d3d2098b30524593aae5c79220caa, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1468,10 +1460,6 @@ PrefabInstance:
     - target: {fileID: 2080539632073332706, guid: c80d3d2098b30524593aae5c79220caa, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2201177251024672716, guid: c80d3d2098b30524593aae5c79220caa, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4293719287
       objectReference: {fileID: 0}
     - target: {fileID: 2307686726742356510, guid: c80d3d2098b30524593aae5c79220caa, type: 3}
       propertyPath: m_Name
@@ -1605,14 +1593,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 3638745384130405297, guid: c80d3d2098b30524593aae5c79220caa, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4293719287
-      objectReference: {fileID: 0}
-    - target: {fileID: 3743911261128841137, guid: c80d3d2098b30524593aae5c79220caa, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4281999380
-      objectReference: {fileID: 0}
     - target: {fileID: 4397833607928216640, guid: c80d3d2098b30524593aae5c79220caa, type: 3}
       propertyPath: shopWindow
       value: 
@@ -1640,10 +1620,6 @@ PrefabInstance:
     - target: {fileID: 5382740169632915321, guid: c80d3d2098b30524593aae5c79220caa, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8000898946720454775, guid: c80d3d2098b30524593aae5c79220caa, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4293719287
       objectReference: {fileID: 0}
     - target: {fileID: 8912974045783074179, guid: c80d3d2098b30524593aae5c79220caa, type: 3}
       propertyPath: m_AnchorMax.y
