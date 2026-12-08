@@ -581,5 +581,17 @@ namespace HopUp.FarmEconomy.Tests
             Assert.AreEqual(0, b.Bots.Get(1).SeedCount);
             Assert.IsNull(b.Bots.Get(1).SeedCropId);
         }
+
+        [Test]
+        public void PlotReadyVisual_PicksCropModel_FallsBackToFirst()
+        {
+            var list = new[] { new FarmPlot.CropVisual("normal", null), new FarmPlot.CropVisual("fast", null), new FarmPlot.CropVisual("golden", null) };
+            Assert.AreEqual(2, FarmPlot.PickCropVisual(list, "golden"));
+            Assert.AreEqual(1, FarmPlot.PickCropVisual(list, "fast"));
+            Assert.AreEqual(0, FarmPlot.PickCropVisual(list, "unknown"), "모르는 작물은 첫 번째 모델");
+            Assert.AreEqual(0, FarmPlot.PickCropVisual(list, null));
+            Assert.AreEqual(-1, FarmPlot.PickCropVisual(new FarmPlot.CropVisual[0], "normal"), "비어 있으면 아무것도 안 고름");
+            Assert.AreEqual(-1, FarmPlot.PickCropVisual(null, "normal"));
+        }
     }
 }

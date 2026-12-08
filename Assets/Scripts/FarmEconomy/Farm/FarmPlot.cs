@@ -3,11 +3,6 @@ using UnityEngine;
 
 namespace HopUp.FarmEconomy
 {
-    /// <summary>
-    /// 씬에 놓는 밭 한 칸(뷰 + 상호작용 창구). 모델(PlotModel)은 EconomyHub.Field가 가진다.
-    /// 땅 밭 0~15, 지대 밭 16~27(75m/150m/225m 각 4칸)로 plotIndex를 맞춘다. 잠긴 칸은 lockedVisual이 켜진다.
-    /// 플레이어 상호작용 코드(이성재님)는 FindNearest로 대상을 찾고 TryPlant/TryHarvest/TryWater만 호출하면 된다.
-    /// </summary>
     public sealed class FarmPlot : MonoBehaviour
     {
         static readonly List<FarmPlot> Registry = new List<FarmPlot>();
@@ -20,6 +15,16 @@ namespace HopUp.FarmEconomy
         [SerializeField] GameObject readyVisual;
         [Tooltip("자라는 동안 성장 절반 전 0.4, 이후 0.7로 스케일이 바뀔 오브젝트(선택)")]
         [SerializeField] Transform growScaleTarget;
+        [Tooltip("다 자란 모습을 작물별로 다르게: readyVisual 안의 작물별 모델(cropId: normal/fast/golden). 맞는 게 없으면 첫 번째. 비워 두면 readyVisual 그대로")]
+        [SerializeField] CropVisual[] readyByCrop;
+
+        [System.Serializable]
+        public struct CropVisual
+        {
+            public string cropId;
+            public GameObject visual;
+            public CropVisual(string cropId, GameObject visual) { this.cropId = cropId; this.visual = visual; }
+        }
 
         EconomyHub hub;
         bool bound;
@@ -83,6 +88,12 @@ namespace HopUp.FarmEconomy
             SetActive(emptyVisual, unlocked && Model.Phase == PlotPhase.Empty);
             SetActive(growingVisual, unlocked && Model.Phase == PlotPhase.Growing);
             SetActive(readyVisual, unlocked && Model.Phase == PlotPhase.Ready);
+            if (Model.Phase == PlotPhase.Ready)
+            {
+                int pick = PickCropVisual(readyByCrop, Model.CropId);
+                for (int i = 0; readyByCrop != null && i < readyByCrop.Length; i++)
+                    SetActive(readyByCrop[i].visual, i == pick);
+            }
             if (growScaleTarget != null && Model.Phase != PlotPhase.Growing)
                 growScaleTarget.localScale = Vector3.one * (Model.Phase == PlotPhase.Ready ? 1f : 0.2f);
         }
@@ -92,6 +103,15 @@ namespace HopUp.FarmEconomy
             if (!bound || growScaleTarget == null || Model.Phase != PlotPhase.Growing) return;
             // 성장 절반 전은 새싹, 이후는 중간 크기. 다 자란 모습은 Refresh가 readyVisual로 바꾼다
             growScaleTarget.localScale = Vector3.one * (Model.Progress01 < 0.5f ? 0.4f : 0.7f);
+        }
+
+        /// <summary>cropId와 같은 항목의 순번. 없으면 0(첫 번째), 목록이 비면 -1.</summary>
+        public static int PickCropVisual(CropVisual[] list, string cropId)
+        {
+            if (list == null || list.Length == 0) return -1;
+            for (int i = 0; i < list.Length; i++)
+                if (list[i].cropId == cropId) return i;
+            return 0;
         }
 
         static void SetActive(GameObject go, bool active)
@@ -113,7 +133,7 @@ namespace HopUp.FarmEconomy
             return hub.Field.HarvestToStock(plotIndex);
         }
 
-        /// <summary>물주기(SYS-15, 이성재님 담당)가 사용할 창구.</summary>
+        /// <summary>물주기가 사용할 창구.</summary>
         public WaterResult TryWater()
         {
             if (!bound) return WaterResult.NoSuchPlot;
