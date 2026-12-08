@@ -85,7 +85,7 @@ namespace Project.Inventory
             else if (slot == null || slot.IsEmpty)
                 detailText.text = "빈 칸";
             else
-                detailText.text = $"{slot.item.displayName} ×{slot.count}";
+                detailText.text = $"{slot.item.displayName}  <color=#E8C27A>x{slot.count}</color>"; // 개수만 금색
         }
     }
 }
