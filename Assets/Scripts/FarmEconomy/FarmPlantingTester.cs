@@ -5,18 +5,11 @@ namespace HopUp.FarmEconomy
 {
     /// <summary>
     /// 임시 시험용. 플레이어 입력 코드 없이 밭(심기·수확·물주기), 상점(밭 확장), 판매를 눈으로 확인하는 패널.
-    /// 밭 칸 색: 회색=잠김, 갈색=빈 밭, 연두=성장 중, 주황=수확 가능.
     /// 확인이 끝나면 EconomyHub에서 이 컴포넌트를 제거하거나 파일을 삭제해도 된다.
     /// </summary>
     public sealed class FarmPlantingTester : MonoBehaviour
     {
         [SerializeField] string seedItemId = "seed_normal";
-        [SerializeField] bool colorPlots = true;
-
-        static readonly Color LockedColor = new Color(0.45f, 0.45f, 0.45f);
-        static readonly Color EmptyColor = new Color(0.45f, 0.30f, 0.20f);
-        static readonly Color GrowingColor = new Color(0.55f, 0.80f, 0.35f);
-        static readonly Color ReadyColor = new Color(1.00f, 0.60f, 0.15f);
 
         static bool panelVisible;
         static Rect panelRect;
@@ -28,7 +21,6 @@ namespace HopUp.FarmEconomy
         }
 
         FarmPlot[] plots = new FarmPlot[0];
-        MaterialPropertyBlock block;
         int selected;
         string message = "";
         bool panelOpen = true;
@@ -50,34 +42,6 @@ namespace HopUp.FarmEconomy
         void OnDisable()
         {
             panelVisible = false;
-        }
-
-        void Update()
-        {
-            if (!colorPlots) return;
-            if (block == null) block = new MaterialPropertyBlock();
-
-            foreach (FarmPlot p in plots)
-            {
-                if (p == null || p.Model == null) continue;
-                Renderer r = p.GetComponentInChildren<Renderer>();
-                if (r == null) continue;
-
-                Color c = LockedColor;
-                if (p.IsUnlocked)
-                {
-                    switch (p.Model.Phase)
-                    {
-                        case PlotPhase.Growing: c = GrowingColor; break;
-                        case PlotPhase.Ready: c = ReadyColor; break;
-                        default: c = EmptyColor; break;
-                    }
-                }
-                r.GetPropertyBlock(block);
-                block.SetColor("_BaseColor", c);
-                block.SetColor("_Color", c);
-                r.SetPropertyBlock(block);
-            }
         }
 
         void OnGUI()
