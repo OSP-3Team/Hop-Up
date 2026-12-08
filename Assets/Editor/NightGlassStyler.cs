@@ -30,6 +30,7 @@ namespace Project.EditorTools
         private static readonly Color ScrollTrack = new Color(0.15f, 0.17f, 0.24f, 1f);  // 목록 스크롤 홈
         private static readonly Color ScrollGrip = new Color(0.31f, 0.43f, 0.55f, 1f);   // 목록 스크롤 손잡이
         private static readonly Color Warn = Hex("FF7B7B");                                // 코인 부족 등 경고 글씨
+        private static readonly Color AreaTint = new Color(0.78f, 0.85f, 0.95f, 1f);      // 창 안의 큰 구역: 유리 칸을 살짝 어둡게
 
         // 그림 이름 → 9-slice 테두리 두께(픽셀). 0이면 늘이지 않는 그림
         private static readonly Dictionary<string, int> SpriteBorders = new Dictionary<string, int>
@@ -216,17 +217,23 @@ namespace Project.EditorTools
             log.AppendLine($"{(primary ? "강조 버튼" : "버튼")}: {Path(b.transform)}");
         }
 
-        // 그림이 없는 Image: 화면 전체를 덮으면 어둡게 깔리는 판, 아니면 유리판 창
+        // 그림이 없는 Image: 화면 전체를 덮으면 어둡게 깔리는 판,
+        // 크면 유리판 창(다른 유리판 안이면 구역), 작으면 유리 칸(목록 줄·인벤토리 칸)
         private static void StylePanel(Image img, StringBuilder log)
         {
             if (img.sprite != null) return; // 아이콘 등 그림이 있는 건 건드리지 않음
             if (img.GetComponent<Selectable>() != null) return;
+            if (img.color.a <= 0.01f) return;       // 스크롤 영역처럼 클릭만 받는 투명한 판
+            if (img.name.Contains("Icon")) return;  // 실행 중에 아이콘이 들어갈 자리
 
             var rt = (RectTransform)img.transform;
             bool fullScreen = rt.anchorMin == Vector2.zero && rt.anchorMax == Vector2.one && rt.sizeDelta == Vector2.zero;
 
             // 구분선처럼 얇거나 작은 그림은 판이 아니므로 건드리지 않음
-            if (!fullScreen && (rt.rect.width < 60f || rt.rect.height < 60f)) return;
+            // (크기 0은 목록 줄 프리팹처럼 레이아웃이 크기를 정하는 경우라 판으로 봄)
+            float w = rt.rect.width, h = rt.rect.height;
+            bool thin = (w > 0f && w < 60f) || (h > 0f && h < 60f);
+            if (!fullScreen && thin) return;
 
             Undo.RecordObject(img, "밤하늘 스타일");
             if (fullScreen)
@@ -236,15 +243,41 @@ namespace Project.EditorTools
             }
             else
             {
-                img.sprite = Load("UI_GlassPanel");
+                bool big = w >= 300f && h >= 300f;
+                bool insideGlass = HasGlassParent(img.transform);
                 img.type = Image.Type.Sliced;
-                img.color = Color.white;
-                log.AppendLine($"유리판: {Path(img.transform)}");
+                if (big && !insideGlass)
+                {
+                    img.sprite = Load("UI_GlassPanel");
+                    img.color = Color.white;
+                    log.AppendLine($"유리판: {Path(img.transform)}");
+                }
+                else if (big)
+                {
+                    img.sprite = Load("UI_GlassField");
+                    img.color = AreaTint;
+                    log.AppendLine($"구역: {Path(img.transform)}");
+                }
+                else
+                {
+                    img.sprite = Load("UI_GlassField");
+                    img.color = Color.white;
+                    log.AppendLine($"유리 칸: {Path(img.transform)}");
+                }
             }
             EditorUtility.SetDirty(img);
         }
 
-        // 무채색(흰색·회색) 글씨만 크림색으로. 'Value' 이름은 금색. 빨강 같은 의미 있는 색은 그대로
+        // 부모 중에 이미 유리판·유리 칸이 있는지 (부모부터 먼저 칠하므로 바로 알 수 있음)
+        private static bool HasGlassParent(Transform t)
+        {
+            Sprite panel = Load("UI_GlassPanel"), field = Load("UI_GlassField");
+            for (Transform p = t.parent; p != null; p = p.parent)
+                if (p.TryGetComponent(out Image pi) && (pi.sprite == panel || pi.sprite == field)) return true;
+            return false;
+        }
+
+        // 무채색(흰색·회색) 글씨만 크림색으로. 'Value'·'KeyLabel'(칸 번호) 이름은 금색. 빨강 같은 의미 있는 색은 그대로
         private static void StyleText(TMP_Text t, StringBuilder log)
         {
             Color c = t.color;
@@ -252,7 +285,7 @@ namespace Project.EditorTools
             if (!gray) return;
 
             Undo.RecordObject(t, "밤하늘 스타일");
-            Color target = t.name == "Value" ? Gold : Cream;
+            Color target = t.name == "Value" || t.name == "KeyLabel" ? Gold : Cream;
             t.color = new Color(target.r, target.g, target.b, c.a);
             EditorUtility.SetDirty(t);
         }
@@ -283,6 +316,18 @@ namespace Project.EditorTools
                 case "ShopPurchaseUI": // 구매 결과 안내 글씨
                     SetColor(so, "okColor", Cream);
                     SetColor(so, "failColor", Warn);
+                    break;
+                case "InventorySlotUI": // 인벤토리·핫바 칸: 선택하면 주황 테두리 칸
+                    SetSprite(so, "normalSprite", "UI_GlassField");
+                    SetSprite(so, "selectedSprite", "UI_GlassFieldOn");
+                    break;
+                case "RecipeEntryUI":  // 제작 버튼: 만들 수 있으면 주황 강조, 아니면 유리
+                    SetSprite(so, "craftableSprite", "UI_Round");
+                    SetSprite(so, "blockedSprite", "UI_GlassField");
+                    SetColor(so, "craftableColor", Orange);
+                    SetColor(so, "blockedColor", Color.white);
+                    SetColor(so, "craftableTextColor", Navy);
+                    SetColor(so, "blockedTextColor", Cream);
                     break;
                 default:
                     return;
