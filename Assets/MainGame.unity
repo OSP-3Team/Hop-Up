@@ -6986,6 +6986,7 @@ GameObject:
   m_Component:
   - component: {fileID: 820000002}
   - component: {fileID: 820000003}
+  - component: {fileID: 820000004}
   m_Layer: 0
   m_Name: Environment
   m_TagString: Untagged
@@ -7008,6 +7009,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &820000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 820000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2715964a9a0c41a8be496492c8e5a222, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  seedMaterial: {fileID: 2100000, guid: e823cd5b5d27c0f4b8256e7c12ee3e6d, type: 2}
 --- !u!114 &820000003
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7022,6 +7036,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxHeight: 300
   starsMaterial: {fileID: 2100000, guid: 41f23103624247b0aaeae36eca8966d3, type: 2}
+  planets:
+  - material: {fileID: 2100000, guid: 40478ebf0b3d48a09165255d4c35d278, type: 2}
+    yawPitch: {x: 40, y: 18}
+    size: 8
+    appearHeight: 150
+  - material: {fileID: 2100000, guid: 7c1e9b3a52f04d6e8a1b0c4d2e3f5a61, type: 2}
+    yawPitch: {x: 160, y: 30}
+    size: 14
+    appearHeight: 225
+  - material: {fileID: 2100000, guid: 9d2f0a4b63e15e7f9b2c1d5e3f4a6b72, type: 2}
+    yawPitch: {x: -100, y: 10}
+    size: 5
+    appearHeight: 225
   cloudPrefabs:
   - {fileID: 919132149155446097, guid: 913be6f4607e49d4b6707c08673284d1, type: 3}
   - {fileID: 919132149155446097, guid: 485b6b294c1148c79d9e30fd2639f1f2, type: 3}

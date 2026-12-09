@@ -13,6 +13,7 @@ using UnityEngine;
 /// 시작할 때 이 오브젝트 x·z를 중심으로 구름 모델을 고정 시드로 흩뿌린다(통과 가능). 카메라가 구름 안에 들어가면 안개를 켠다.
 /// 구름은 cloudWind로 흘러가고, 가장자리에서 작아지며 사라졌다가 바람이 불어오는 쪽으로 옮겨져 다시 커진다(새로 만들지 않고 재활용).
 /// 마지막 구간(225m~)에서는 카메라를 감싼 별 구가 하늘 전환과 함께 서서히 나타난다.
+/// 행성 목록(planets)은 각자 정한 높이의 구간에 들어갈 때 먼 하늘에서 하늘 전환과 함께 커지며 나타난다.
 /// 그라디언트·커브 키는 0 / 0.25 / 0.5 / 0.75 / 1 = 0 / 75 / 150 / 225 / 300m (maxHeight 300 기준)
 /// </summary>
 public class HeightSkyController : MonoBehaviour
@@ -34,6 +35,24 @@ public class HeightSkyController : MonoBehaviour
     private Material starsMaterial;
     [SerializeField, Min(1f), Tooltip("별 구 반지름(m). 카메라 Far Clip(1000)보다 작아야 보임")]
     private float starsRadius = 900f;
+
+    [System.Serializable]
+    private class Planet
+    {
+        [Tooltip("비워 두면 이 행성 없음. 불투명 Lit 재질이면 해가 비춰 음영이 생김")]
+        public Material material;
+        [Tooltip("하늘에서의 방향 (x = 방위각°, y = 올려본 각°)")]
+        public Vector2 yawPitch = new Vector2(40f, 18f);
+        [Min(0.1f), Tooltip("지름(m). 거리 700m에서 8m ≈ 보름달 크기")]
+        public float size = 8f;
+        [Tooltip("이 높이(m)가 속한 구간에 들어갈 때 커지며 나타남 (75m 단위 구간)")]
+        public float appearHeight = 150f;
+    }
+
+    [Header("행성")]
+    [SerializeField] private Planet[] planets;
+    [SerializeField, Min(1f), Tooltip("카메라에서 행성 중심까지(m). 거리 + 크기/2가 Far Clip(1000)보다 작아야 보임")]
+    private float planetDistance = 700f;
 
     [Header("구름")]
     [SerializeField, Tooltip("비워 두면 구름 없음. Quaternius_Clouds의 모델")]
@@ -92,6 +111,7 @@ public class HeightSkyController : MonoBehaviour
     private readonly System.Collections.Generic.List<Cloud> drifting = new System.Collections.Generic.List<Cloud>();
     private System.Random cloudRng;
     private Renderer stars;
+    private Renderer[] planetRenderers;  // planets와 같은 순서, 재질이 비었으면 null
     private bool sceneFog;
     private Color sceneFogColor;
     private float sceneFogDensity;
@@ -129,6 +149,21 @@ public class HeightSkyController : MonoBehaviour
             stars.receiveShadows = false;
             stars.enabled = false;
         }
+
+        planetRenderers = new Renderer[planets?.Length ?? 0];
+        for (int i = 0; i < planetRenderers.Length; i++)
+        {
+            if (planets[i].material == null) continue;
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            go.name = "SkyPlanet" + i;
+            Destroy(go.GetComponent<Collider>());
+            Renderer r = go.GetComponent<Renderer>();
+            r.sharedMaterial = planets[i].material;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            r.enabled = false;
+            planetRenderers[i] = r;
+        }
     }
 
     private void Update()
@@ -157,6 +192,7 @@ public class HeightSkyController : MonoBehaviour
 
         UpdateCloud();
         UpdateStars(t);
+        UpdatePlanets(t);
 
         // 환경광 갱신은 비싸서 매 프레임 대신 높이 5% 구간(15m)마다 한 번
         int step = Mathf.RoundToInt(t * 20f);
@@ -243,6 +279,24 @@ public class HeightSkyController : MonoBehaviour
         if (!stars.enabled) return;
         stars.transform.position = cam.position;
         stars.sharedMaterial.SetColor(BaseColorId, new Color(1f, 1f, 1f, alpha));
+    }
+
+    // 행성마다 appearHeight 구간의 하늘 값(z/4 → (z+1)/4)으로 넘어가는 동안 0에서 커지며 나타남. 카메라를 따라가 무한히 먼 것처럼 보임
+    private void UpdatePlanets(float t)
+    {
+        for (int i = 0; i < planetRenderers.Length; i++)
+        {
+            Renderer r = planetRenderers[i];
+            if (r == null) continue;
+            Planet p = planets[i];
+            int z = Zone(p.appearHeight);
+            float k = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(z / (float)ZoneCount, (z + 1f) / ZoneCount, t));
+            r.enabled = k > 0f;
+            if (!r.enabled) continue;
+            Vector3 dir = Quaternion.Euler(-p.yawPitch.y, p.yawPitch.x, 0f) * Vector3.forward;
+            r.transform.SetPositionAndRotation(cam.position + dir * planetDistance, Quaternion.identity);
+            r.transform.localScale = Vector3.one * (p.size * k);
+        }
     }
 
     private void UpdateCloud()
