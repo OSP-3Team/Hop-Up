@@ -854,6 +854,19 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: b98cc265bc2df6c4d805487f096288d9, type: 3}
   m_PrefabInstance: {fileID: 112017854}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &120286355
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 120286348}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0dc5a02a181c4fe8a9407a5667310e5f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  birdPrefab: {fileID: 8683239598421399420, guid: 2d62221f069e2b14a9da33145a3501c4, type: 3}
 --- !u!1 &120286348
 GameObject:
   m_ObjectHideFlags: 0
@@ -868,6 +881,7 @@ GameObject:
   - component: {fileID: 120286352}
   - component: {fileID: 120286353}
   - component: {fileID: 120286354}
+  - component: {fileID: 120286355}
   m_Layer: 0
   m_Name: GameSystems
   m_TagString: Untagged
@@ -7007,6 +7021,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   maxHeight: 300
+  starsMaterial: {fileID: 2100000, guid: 41f23103624247b0aaeae36eca8966d3, type: 2}
+  cloudPrefabs:
+  - {fileID: 919132149155446097, guid: 913be6f4607e49d4b6707c08673284d1, type: 3}
+  - {fileID: 919132149155446097, guid: 485b6b294c1148c79d9e30fd2639f1f2, type: 3}
+  - {fileID: 919132149155446097, guid: ada2840d39ee42579b38876e1f29a70f, type: 3}
   skyTint:
     serializedVersion: 2
     key0: {r: 0.5, g: 0.5, b: 0.5, a: 1}

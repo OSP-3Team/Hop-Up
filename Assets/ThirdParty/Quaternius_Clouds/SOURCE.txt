@@ -1,0 +1,5 @@
+Cloud x3 by Quaternius
+Source:  https://poly.pizza/m/KdFNOVn1Gf (Cloud_1), https://poly.pizza/m/pjiBiLJwAl (Cloud_2), https://poly.pizza/m/F6DzCxDz6I (Cloud_3)  (pack: https://quaternius.com/)
+License: CC0 1.0 Universal (public domain) - https://creativecommons.org/publicdomain/zero/1.0/
+Credit is optional (not required by CC0).
+Note: downloaded as GLB from Poly Pizza and converted to OBJ (mesh + normals only) so Unity imports it without a glTF package.
