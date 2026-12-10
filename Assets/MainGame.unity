@@ -1148,7 +1148,7 @@ MonoBehaviour:
   meteorMinHeight: 200
   meteorMaxHeight: 300
   meteorSpeed: 17
-  meteorAngle: 30.2
+  meteorAngle: 36.5
   meteorDiameter: 1
   meteorHitRadius: 1
   meteorPrefab: {fileID: 2842073819888963916, guid: d8b5fa52409d9aa448fcef491e09b742, type: 3}
@@ -1959,6 +1959,10 @@ PrefabInstance:
     - target: {fileID: 5387538321062996237, guid: af2a7a6239f8d6940a886ac4a876b2d0, type: 3}
       propertyPath: m_Name
       value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 7585466275276210886, guid: af2a7a6239f8d6940a886ac4a876b2d0, type: 3}
+      propertyPath: flyMode
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7585466275276210886, guid: af2a7a6239f8d6940a886ac4a876b2d0, type: 3}
       propertyPath: edgePushSpeed
