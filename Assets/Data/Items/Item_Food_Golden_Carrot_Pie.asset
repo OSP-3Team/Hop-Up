@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5820efe78691f1346bae3bfc9a947c0d, type: 3}
   m_Name: Item_Food_Golden_Carrot_Pie
   m_EditorClassIdentifier: Assembly-CSharp::Project.Inventory.ItemData
-  id: food_golden_carrot_pie
+  id: food_golden_stew
   displayName: "\uD669\uAE08 \uB2F9\uADFC \uD30C\uC774"
   icon: {fileID: 21300000, guid: 494682523b85ec243819000d64660dcc, type: 3}
   heldPrefab: {fileID: 4269968884650399297, guid: f9c6599acaae7114a934fca2abbcf091, type: 3}

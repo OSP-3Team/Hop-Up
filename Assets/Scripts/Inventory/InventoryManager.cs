@@ -232,7 +232,7 @@ namespace Project.Inventory
         [ContextMenu("Debug: 음식 4종 1개씩 넣기")]
         private void DebugAddFoods()
         {
-            foreach (string id in new[] { "food_carrot_juice", "food_carrot_soup", "food_fast_carrot_stew", "food_golden_carrot_pie" })
+            foreach (string id in new[] { "food_carrot_juice", "food_carrot_soup", "food_fast_juice", "food_golden_stew" })
                 TryAdd(id, 1);
         }
     }

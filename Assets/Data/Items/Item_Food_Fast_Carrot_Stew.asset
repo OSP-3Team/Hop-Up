@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5820efe78691f1346bae3bfc9a947c0d, type: 3}
   m_Name: Item_Food_Fast_Carrot_Stew
   m_EditorClassIdentifier: Assembly-CSharp::Project.Inventory.ItemData
-  id: food_fast_carrot_stew
+  id: food_fast_juice
   displayName: "\uC18D\uC131 \uB2F9\uADFC \uC2A4\uD29C"
   icon: {fileID: 21300000, guid: 32e200c625aff5746b18a439d57c33e6, type: 3}
   heldPrefab: {fileID: 485452811412345058, guid: e9fb2162d45b4b24a98eb0422fa8ae5d, type: 3}
