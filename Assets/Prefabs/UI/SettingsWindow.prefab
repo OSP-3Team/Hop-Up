@@ -5553,7 +5553,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "<size=36><b>\uC870\uC791\uBC95</b></size>\r\n\r\n<color=#E8C27A><b>W A S D</b></color><pos=45%><color=#C9D6EA>\uC774\uB3D9</color>\r\n<color=#E8C27A><b>Space</b></color><pos=45%><color=#C9D6EA>\uC810\uD504</color>\r\n<color=#E8C27A><b>\uB9C8\uC6B0\uC2A4</b></color><pos=45%><color=#C9D6EA>\uC2DC\uC810 \uB3CC\uB9AC\uAE30</color>\r\n<color=#E8C27A><b>1 ~ 0</b></color><pos=45%><color=#C9D6EA>\uC544\uC774\uD15C \uB4E4\uAE30</color>\r\n<color=#E8C27A><b>\uC67C\uCABD \uD074\uB9AD</b></color><pos=45%><color=#C9D6EA>\uC124\uCE58 \xB7 \uB18D\uC0AC</color>\r\n<color=#E8C27A><b>\uC624\uB978\uCABD \uD074\uB9AD</b></color><pos=45%><color=#C9D6EA>\uBC1C\uD310 \uC120\uD0DD</color>\r\n<color=#E8C27A><b>E</b></color><pos=45%><color=#C9D6EA>\uC0C1\uC810</color>\r\n<color=#E8C27A><b>I</b></color><pos=45%><color=#C9D6EA>\uC778\uBCA4\uD1A0\uB9AC \xB7 \uC870\uD569</color>\r\n<color=#E8C27A><b>ESC</b></color><pos=45%><color=#C9D6EA>\uBA54\uB274 \xB7 \uCC3D \uB2EB\uAE30</color>"
+  m_text: "<size=36><b>\uC870\uC791\uBC95</b></size>\r\n\r\n<color=#E8C27A><b>W A S D</b></color><pos=45%><color=#C9D6EA>\uC774\uB3D9</color>\r\n<color=#E8C27A><b>Space</b></color><pos=45%><color=#C9D6EA>\uC810\uD504</color>\r\n<color=#E8C27A><b>\uB9C8\uC6B0\uC2A4</b></color><pos=45%><color=#C9D6EA>\uC2DC\uC810 \uB3CC\uB9AC\uAE30</color>\r\n<color=#E8C27A><b>1 ~ 0</b></color><pos=45%><color=#C9D6EA>\uC544\uC774\uD15C \uB4E4\uAE30</color>\r\n<color=#E8C27A><b>\uC67C\uCABD \uD074\uB9AD</b></color><pos=45%><color=#C9D6EA>\uC124\uCE58 \xB7 \uB18D\uC0AC \xB7 \uD30C\uAD34</color>\r\n<color=#E8C27A><b>\uC624\uB978\uCABD \uD074\uB9AD</b></color><pos=45%><color=#C9D6EA>\uD30C\uAD34\uD560 \uBC1C\uD310 \uC120\uD0DD</color>\r\n<color=#E8C27A><b>\uB9C8\uC6B0\uC2A4 \uD720</b></color><pos=45%><color=#C9D6EA>\uBC1C\uD310 \uAC70\uB9AC \uC870\uC808</color>\r\n<color=#E8C27A><b>E</b></color><pos=45%><color=#C9D6EA>\uC0C1\uC810</color>\r\n<color=#E8C27A><b>I</b></color><pos=45%><color=#C9D6EA>\uC778\uBCA4\uD1A0\uB9AC \xB7 \uC870\uD569</color>\r\n<color=#E8C27A><b>ESC</b></color><pos=45%><color=#C9D6EA>\uBA54\uB274 \xB7 \uCC3D \uB2EB\uAE30</color>"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: bc961992f38c7ce4cb07014fbeb9d502, type: 2}
   m_sharedMaterial: {fileID: -7226104821545067780, guid: bc961992f38c7ce4cb07014fbeb9d502, type: 2}
@@ -5593,7 +5593,7 @@ MonoBehaviour:
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 20
+  m_lineSpacing: 10
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
