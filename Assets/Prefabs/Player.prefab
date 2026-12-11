@@ -1396,6 +1396,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5213839774993133437}
+  - component: {fileID: 3123591816468410085}
+  - component: {fileID: 3487430648504687236}
   m_Layer: 0
   m_Name: Bunny (1)
   m_TagString: Untagged
@@ -1421,6 +1423,48 @@ Transform:
   - {fileID: 320797886538608395}
   m_Father: {fileID: 2693931474553527760}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!95 &3123591816468410085
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4832528469960488391}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 0}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &3487430648504687236
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4832528469960488391}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e984becabb7d30044acdbd599a43d00b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAnimator
+  idle: {fileID: 9061338213343248790, guid: 0501184d0130faa4e896109904906e9e, type: 3}
+  walk: {fileID: -5599002979973759676, guid: 0501184d0130faa4e896109904906e9e, type: 3}
+  jump: {fileID: 140615187318258251, guid: 0501184d0130faa4e896109904906e9e, type: 3}
+  jumpIdle: {fileID: 2988316107456685593, guid: 0501184d0130faa4e896109904906e9e, type: 3}
+  jumpLand: {fileID: -7326212992105015716, guid: 0501184d0130faa4e896109904906e9e, type: 3}
+  fadeTime: 0.1
+  airDelay: 0.1
+  walkSpeedThreshold: 0.3
 --- !u!1 &4939525385469489167
 GameObject:
   m_ObjectHideFlags: 0
@@ -1907,7 +1951,7 @@ Camera:
     y: 0
     width: 1
     height: 1
-  near clip plane: 0.4
+  near clip plane: 0.52
   far clip plane: 1000
   field of view: 60
   orthographic: 0
