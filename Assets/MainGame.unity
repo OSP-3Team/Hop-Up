@@ -1138,7 +1138,7 @@ MonoBehaviour:
   knockbackDistance: 2
   knockbackRadius: 1
   birdInterval: 10
-  birdMinHeight: 75
+  birdMinHeight: 30
   birdMaxHeight: 200
   birdSpeed: 35
   birdSize: {x: 1.5, y: 0.3, z: 0.6}
