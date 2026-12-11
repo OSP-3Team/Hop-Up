@@ -17,6 +17,8 @@ namespace HopUp.FarmEconomy
         [SerializeField] Transform growScaleTarget;
         [Tooltip("다 자란 모습을 작물별로 다르게: readyVisual 안의 작물별 모델(cropId: normal/fast/golden). 맞는 게 없으면 첫 번째. 비워 두면 readyVisual 그대로")]
         [SerializeField] CropVisual[] readyByCrop;
+        [Tooltip("새싹을 작물별로 다르게: growingVisual 안의 작물별 모델. 규칙은 readyByCrop과 같다")]
+        [SerializeField] CropVisual[] growingByCrop;
 
         [System.Serializable]
         public struct CropVisual
@@ -88,12 +90,8 @@ namespace HopUp.FarmEconomy
             SetActive(emptyVisual, unlocked && Model.Phase == PlotPhase.Empty);
             SetActive(growingVisual, unlocked && Model.Phase == PlotPhase.Growing);
             SetActive(readyVisual, unlocked && Model.Phase == PlotPhase.Ready);
-            if (Model.Phase == PlotPhase.Ready)
-            {
-                int pick = PickCropVisual(readyByCrop, Model.CropId);
-                for (int i = 0; readyByCrop != null && i < readyByCrop.Length; i++)
-                    SetActive(readyByCrop[i].visual, i == pick);
-            }
+            if (Model.Phase == PlotPhase.Ready) ShowCropVisual(readyByCrop, Model.CropId);
+            if (Model.Phase == PlotPhase.Growing) ShowCropVisual(growingByCrop, Model.CropId);
             if (growScaleTarget != null && Model.Phase != PlotPhase.Growing)
                 growScaleTarget.localScale = Vector3.one * (Model.Phase == PlotPhase.Ready ? 1f : 0.2f);
         }
@@ -112,6 +110,13 @@ namespace HopUp.FarmEconomy
             for (int i = 0; i < list.Length; i++)
                 if (list[i].cropId == cropId) return i;
             return 0;
+        }
+
+        static void ShowCropVisual(CropVisual[] list, string cropId)
+        {
+            int pick = PickCropVisual(list, cropId);
+            for (int i = 0; list != null && i < list.Length; i++)
+                SetActive(list[i].visual, i == pick);
         }
 
         static void SetActive(GameObject go, bool active)
