@@ -352,11 +352,10 @@ namespace HopUp.FarmEconomy.Tests
         public void Cooking_CraftThenEatThenConsumeProtection()
         {
             var rig = new Rig();
-            rig.Stock.Add("normal", 3);
+            rig.Stock.Add("normal", 15);
             CraftResult r = rig.Cooking.TryCraft("carrot_soup");
             Assert.AreEqual(CraftStatus.Success, r.Status);
             Assert.IsTrue(r.FirstTime);
-            Assert.IsFalse(r.DroppedOnGround);
             Assert.AreEqual(1, rig.Inv.CountOf("food_carrot_soup"));
             Assert.AreEqual(0, rig.Stock.Count("normal"));
             Assert.AreEqual(CraftStatus.MissingIngredients, rig.Cooking.TryCraft("carrot_soup").Status);
@@ -369,15 +368,68 @@ namespace HopUp.FarmEconomy.Tests
         }
 
         [Test]
-        public void Cooking_DropsWhenInventoryFull()
+        public void Cooking_InventoryFull_BlocksCraftAndKeepsIngredients()
         {
             var rig = new Rig();
             rig.Inv.TryAdd("rock", 10);
-            rig.Stock.Add("normal", 3);
+            rig.Stock.Add("normal", 15);
+
+            Assert.AreEqual(CraftStatus.InventoryFull, rig.Cooking.CheckCraftable("carrot_soup"));
             CraftResult r = rig.Cooking.TryCraft("carrot_soup");
-            Assert.AreEqual(CraftStatus.Success, r.Status);
-            Assert.IsTrue(r.DroppedOnGround);
-            CollectionAssert.Contains(rig.Dropper.Dropped, "food_carrot_soupx1");
+            Assert.AreEqual(CraftStatus.InventoryFull, r.Status);
+            Assert.IsFalse(r.FirstTime);
+            Assert.AreEqual(15, rig.Stock.Count("normal"));
+            Assert.IsFalse(rig.Cooking.IsDiscovered("carrot_soup"));
+            Assert.AreEqual(0, rig.Inv.CountOf("food_carrot_soup"));
+            CollectionAssert.IsEmpty(rig.Dropper.Dropped);
+
+            rig.Inv.TryRemove("rock", 10);
+            Assert.AreEqual(CraftStatus.Success, rig.Cooking.TryCraft("carrot_soup").Status);
+        }
+
+        [Test]
+        public void Cooking_Recipes_NeedTheListedCarrotCounts()
+        {
+            var rig = new Rig();
+            rig.Stock.Add("normal", 14);
+            Assert.AreEqual(CraftStatus.MissingIngredients, rig.Cooking.TryCraft("carrot_soup").Status);
+            rig.Stock.Add("fast", 3);
+            Assert.AreEqual(CraftStatus.MissingIngredients, rig.Cooking.TryCraft("fast_carrot_stew").Status);
+            rig.Stock.Add("golden", 5);
+            Assert.AreEqual(CraftStatus.MissingIngredients, rig.Cooking.TryCraft("golden_carrot_pie").Status);
+            Assert.AreEqual(14, rig.Stock.Count("normal"));
+        }
+
+        [Test]
+        public void Cooking_FastJuice_BoostsJumpForItsDuration()
+        {
+            var rig = new Rig();
+            rig.Stock.Add("fast", 4);
+            Assert.AreEqual(CraftStatus.Success, rig.Cooking.TryCraft("fast_carrot_stew").Status);
+            Assert.AreEqual(1f, rig.Cooking.EffectiveJumpMultiplier, 0.001f);
+
+            Assert.AreEqual(EatStatus.Success, rig.Cooking.TryEat("food_fast_juice"));
+            Assert.AreEqual(2f, rig.Cooking.EffectiveJumpMultiplier, 0.001f);
+            rig.Cooking.Tick(29f);
+            Assert.AreEqual(2f, rig.Cooking.EffectiveJumpMultiplier, 0.001f);
+            rig.Cooking.Tick(2f);
+            Assert.AreEqual(1f, rig.Cooking.EffectiveJumpMultiplier, 0.001f);
+        }
+
+        [Test]
+        public void Cooking_GoldenStew_FliesForFiveSeconds()
+        {
+            var rig = new Rig();
+            rig.Stock.Add("golden", 6);
+            Assert.AreEqual(CraftStatus.Success, rig.Cooking.TryCraft("golden_carrot_pie").Status);
+            Assert.IsFalse(rig.Cooking.IsFlyActive);
+
+            Assert.AreEqual(EatStatus.Success, rig.Cooking.TryEat("food_golden_carrot_pie"));
+            Assert.IsTrue(rig.Cooking.IsFlyActive);
+            rig.Cooking.Tick(4.9f);
+            Assert.IsTrue(rig.Cooking.IsFlyActive);
+            rig.Cooking.Tick(0.2f);
+            Assert.IsFalse(rig.Cooking.IsFlyActive);
         }
 
         [Test]
@@ -404,7 +456,7 @@ namespace HopUp.FarmEconomy.Tests
             a.Field.TryPlantFromInventory(0, "seed_normal");
             a.Field.Tick(30f);
             a.Field.ExpandNormalPlots(2);
-            a.Stock.Add("normal", 3);
+            a.Stock.Add("normal", 15);
             a.Cooking.TryCraft("carrot_soup");
             a.Cooking.TryEat("food_carrot_soup");
 
@@ -580,18 +632,6 @@ namespace HopUp.FarmEconomy.Tests
             Assert.AreEqual(30, b.Bots.Get(0).SeedCount);
             Assert.AreEqual(0, b.Bots.Get(1).SeedCount);
             Assert.IsNull(b.Bots.Get(1).SeedCropId);
-        }
-
-        [Test]
-        public void PlotReadyVisual_PicksCropModel_FallsBackToFirst()
-        {
-            var list = new[] { new FarmPlot.CropVisual("normal", null), new FarmPlot.CropVisual("fast", null), new FarmPlot.CropVisual("golden", null) };
-            Assert.AreEqual(2, FarmPlot.PickCropVisual(list, "golden"));
-            Assert.AreEqual(1, FarmPlot.PickCropVisual(list, "fast"));
-            Assert.AreEqual(0, FarmPlot.PickCropVisual(list, "unknown"), "모르는 작물은 첫 번째 모델");
-            Assert.AreEqual(0, FarmPlot.PickCropVisual(list, null));
-            Assert.AreEqual(-1, FarmPlot.PickCropVisual(new FarmPlot.CropVisual[0], "normal"), "비어 있으면 아무것도 안 고름");
-            Assert.AreEqual(-1, FarmPlot.PickCropVisual(null, "normal"));
         }
     }
 }

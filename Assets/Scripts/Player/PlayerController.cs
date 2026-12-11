@@ -68,6 +68,16 @@ public class PlayerController : MonoBehaviour
     // [날기 모드] 지금 날기 모드인가 (FallController가 낙하 계산을 멈추는 데 사용)
     public bool IsFlying => flyMode;
 
+        /// <summary>점프 높이 배율(요리 효과). 1이면 기본.</summary>
+    public float JumpHeightMultiplier { get; set; } = 1f;
+
+    /// <summary>날기 모드를 켜고 끈다(요리 효과). 끌 때 상승 속도를 없앤다.</summary>
+    public void SetFlyMode(bool on)
+    {
+        flyMode = on;
+        verticalVelocity = 0f;
+    }
+
     private CharacterController cc;
 
     private float verticalVelocity;
@@ -351,7 +361,7 @@ public class PlayerController : MonoBehaviour
         if (jumpPressed && IsGrounded)
         {
             verticalVelocity =
-                Mathf.Sqrt(jumpHeight * -2f * gravity);
+                                Mathf.Sqrt(jumpHeight * JumpHeightMultiplier * -2f * gravity);
 
             IsGrounded = false;
             GroundedTime = 0f;

@@ -61,18 +61,20 @@ namespace Project.UI
         {
             CraftResult result = hub.Cooking.TryCraft(recipe.id);
 
-            // 인벤토리가 가득 차 바닥에 떨어진 경우는 안내 문구를 띄우지 않음 (CookingService 규칙)
+            // 인벤토리가 가득 차면 제작이 실패한다(재료는 그대로, CookingService 규칙)
             switch (result.Status)
             {
                 case CraftStatus.Success:
                 {
                     string message = $"{recipe.name} 제작 완료!";
-                    if (result.FirstTime) message += " (새 레시피 공개!)";
                     SetMessage(message);
                     break;
                 }
                 case CraftStatus.MissingIngredients:
                     SetMessage("재료가 부족해요");
+                    break;
+                case CraftStatus.InventoryFull:
+                    SetMessage("인벤토리가 가득 차서 만들 수 없어요");
                     break;
                 default:
                     SetMessage("만들 수 없는 레시피예요");
@@ -90,17 +92,15 @@ namespace Project.UI
             if (hub == null) return;
 
             foreach (RecipeEntryUI entry in entries)
-            {
-                RecipeDef recipe = entry.Recipe;
-                bool discovered = hub.Cooking.IsDiscovered(recipe.id);
+{
+    RecipeDef recipe = entry.Recipe;
+    entry.Refresh(
+        recipe.name,
+        BuildEffectText(recipe),
+        BuildIngredientsText(recipe),
+        hub.Cooking.CanCraft(recipe));
+}
 
-                // 아직 만들어 본 적 없는 레시피는 재료만 보이고 이름·효과는 ?로 가림
-                entry.Refresh(
-                    discovered ? recipe.name : "?",
-                    discovered ? BuildEffectText(recipe) : "효과: ?",
-                    BuildIngredientsText(recipe),
-                    hub.Cooking.CanCraft(recipe));
-            }
         }
 
         private string BuildIngredientsText(RecipeDef recipe)
@@ -139,6 +139,8 @@ namespace Project.UI
             EffectDef effect = recipe.effect;
             if (effect == null) return "효과: 없음";
             if (effect.type == EffectTypes.FallProtection) return $"효과: 추락 방지 ×{effect.charges}";
+            if (effect.type == EffectTypes.JumpBoost) return $"효과: 점프력 증가 ({effect.durationSeconds:0.#}초)";
+            if (effect.type == EffectTypes.Fly) return $"효과: {effect.durationSeconds:0.#}초간 날기";
             return $"효과: {effect.type}";
         }
 

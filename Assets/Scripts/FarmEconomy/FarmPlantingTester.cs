@@ -4,12 +4,26 @@ using UnityEngine;
 namespace HopUp.FarmEconomy
 {
     /// <summary>
-    /// 임시 시험용. 플레이어 입력 코드 없이 밭(심기·수확·물주기), 상점(밭 확장), 판매를 눈으로 확인하는 패널.
-    /// 확인이 끝나면 EconomyHub에서 이 컴포넌트를 제거하거나 파일을 삭제해도 된다.
+    /// 임시 시험용. 플레이어 입력 코드 없이 밭(심기·수확·물주기), 상점(칸·밭 구매), 판매를 눈으로 확인하는 패널.
+    /// 패널은 인스펙터의 'Show Panel' 체크박스로 켜고 끈다(재생 중에도 가능, 마지막 선택은 다음 재생에도 기억).
+    /// 밭 칸 색: 회색=잠김, 갈색=빈 밭, 연두=성장 중, 주황=수확 가능.
+    /// 확인이 끝나면 이 파일을 삭제해도 된다.
     /// </summary>
     public sealed class FarmPlantingTester : MonoBehaviour
     {
+        const string PrefKey = "HopUp.FarmTester.ShowPanel";
+
+        [Header("시험 패널")]
+        [Tooltip("체크하면 화면에 시험 패널이 보인다. 재생 중에도 여기서 켜고 끌 수 있다.")]
+        [SerializeField] bool showPanel = true;
         [SerializeField] string seedItemId = "seed_normal";
+        [Tooltip("밭 칸을 상태에 따라 색칠한다(회색=잠김, 갈색=빈 밭, 연두=성장 중, 주황=수확 가능)")]
+        [SerializeField] bool colorPlots = true;
+
+        static readonly Color LockedColor = new Color(0.45f, 0.45f, 0.45f);
+        static readonly Color EmptyColor = new Color(0.45f, 0.30f, 0.20f);
+        static readonly Color GrowingColor = new Color(0.55f, 0.80f, 0.35f);
+        static readonly Color ReadyColor = new Color(1.00f, 0.60f, 0.15f);
 
         static bool panelVisible;
         static Rect panelRect;
@@ -21,13 +35,20 @@ namespace HopUp.FarmEconomy
         }
 
         FarmPlot[] plots = new FarmPlot[0];
+        MaterialPropertyBlock block;
         int selected;
         string message = "";
-        bool panelOpen = true;
+        bool lastShowPanel;
+
+        void Awake()
+        {
+            showPanel = PlayerPrefs.GetInt(PrefKey, showPanel ? 1 : 0) == 1;
+            lastShowPanel = showPanel;
+        }
 
         void Start()
         {
-            plots = FindObjectsByType<FarmPlot>(FindObjectsSortMode.None);
+            plots = FindObjectsByType<FarmPlot>();
             System.Array.Sort(plots, (a, b) => a.PlotIndex.CompareTo(b.PlotIndex));
 
             var seen = new HashSet<int>();
@@ -44,14 +65,47 @@ namespace HopUp.FarmEconomy
             panelVisible = false;
         }
 
+        void Update()
+        {
+            // 인스펙터에서 체크박스를 바꾸면 선택을 저장해 다음 재생에도 유지한다
+            if (showPanel != lastShowPanel)
+            {
+                lastShowPanel = showPanel;
+                PlayerPrefs.SetInt(PrefKey, showPanel ? 1 : 0);
+            }
+
+            if (!colorPlots) return;
+            if (block == null) block = new MaterialPropertyBlock();
+
+            foreach (FarmPlot p in plots)
+            {
+                if (p == null || p.Model == null) continue;
+                Renderer r = p.GetComponentInChildren<Renderer>();
+                if (r == null) continue;
+
+                Color c = LockedColor;
+                if (p.IsUnlocked)
+                {
+                    switch (p.Model.Phase)
+                    {
+                        case PlotPhase.Growing: c = GrowingColor; break;
+                        case PlotPhase.Ready: c = ReadyColor; break;
+                        default: c = EmptyColor; break;
+                    }
+                }
+                r.GetPropertyBlock(block);
+                block.SetColor("_BaseColor", c);
+                block.SetColor("_Color", c);
+                r.SetPropertyBlock(block);
+            }
+        }
+
         void OnGUI()
         {
-            // F1 키로 패널 열기/닫기 (IMGUI 이벤트라서 새 Input System만 켜져 있어도 동작한다)
-            Event e = Event.current;
-            if (e.type == EventType.KeyDown && e.keyCode == KeyCode.F1)
+            if (!showPanel)
             {
-                panelOpen = !panelOpen;
-                e.Use();
+                panelVisible = false;
+                return;
             }
 
             EconomyHub hub = EconomyHub.Instance;
@@ -62,25 +116,24 @@ namespace HopUp.FarmEconomy
                 return;
             }
 
-            if (!panelOpen)
-            {
-                panelRect = new Rect(10, 10, 170, 28);
-                panelVisible = true;
-                if (GUI.Button(panelRect, "농장 패널 열기 (F1)")) panelOpen = true;
-                return;
-            }
-
-            panelRect = new Rect(10, 10, 380, 590);
+            panelRect = new Rect(10, 10, 380, 640);
             panelVisible = true;
             GUILayout.BeginArea(panelRect, GUI.skin.box);
-            if (GUILayout.Button("패널 닫기 (F1)")) panelOpen = false;
             GUILayout.Label("농장 시험 패널 (임시)");
             GUILayout.Label("코인 " + hub.Wallet.Coins + " / 당근 " + hub.Carrots.Total
-                            + " / 씨앗 " + hub.Inventory.CountOf(seedItemId) + " / 지대 단계 " + hub.Zone.Stage);
+                            + " / 씨앗 " + hub.Inventory.CountOf(seedItemId)
+                            + " (황금 " + hub.Inventory.CountOf(ItemIds.Seed("golden")) + ")"
+                            + " / 지대 단계 " + hub.Zone.Stage);
             GUILayout.Label("열린 밭 " + hub.Field.UnlockedNormalPlots + "칸 (지금 상한 " + hub.Field.NormalPlotCap + ")");
 
             GUILayout.Space(6);
             if (GUILayout.Button("씨앗 3개 받기")) message = "씨앗 " + hub.Inventory.TryAdd(seedItemId, 3) + "개 받음";
+            if (GUILayout.Button("황금 씨앗 3개 받기")) message = "황금 씨앗 " + hub.Inventory.TryAdd(ItemIds.Seed("golden"), 3) + "개 받음 (0개면 인벤토리 칸 부족)";
+            if (GUILayout.Button("인벤토리 칸 1개 구매"))
+            {
+                PurchaseResult slotRes = hub.Shop.TryPurchase(hub.Shop.Find(ShopService.SlotItemId), 1);
+                message = "칸 구매: " + slotRes.Status + " (" + slotRes.CoinsSpent + "코인)";
+            }
             if (GUILayout.Button("코인 +100")) { hub.Wallet.Add(100); message = "코인 +100"; }
 
             GUILayout.Space(6);
@@ -98,7 +151,11 @@ namespace HopUp.FarmEconomy
                                 + (plot.Watered ? " / 물 줌" : ""));
             }
 
-            if (GUILayout.Button("심기")) message = "심기: " + hub.Field.TryPlantFromInventory(selected, seedItemId);
+            if (GUILayout.Button("심기"))
+            {
+                string seed = (plot != null && plot.Kind.ToString() == "Golden") ? ItemIds.Seed("golden") : seedItemId;
+                message = "심기: " + hub.Field.TryPlantFromInventory(selected, seed);
+            }
             if (GUILayout.Button("물주기")) message = "물주기: " + hub.Field.TryWater(selected);
             if (GUILayout.Button("수확")) message = "수확: " + hub.Field.HarvestToStock(selected);
             if (GUILayout.Button("성장 +30초 (빨리 감기)")) { hub.Field.Tick(30f); message = "성장 +30초"; }

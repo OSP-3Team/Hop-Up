@@ -37,7 +37,12 @@ namespace HopUp.FarmEconomy
     public sealed class EffectDef
     {
         public string type;
+        /// <summary>fall_protection: 한 번 먹을 때 얻는 낙하 방지 횟수</summary>
         public int charges = 1;
+        /// <summary>jump_boost·fly: 효과가 유지되는 시간(초)</summary>
+        public float durationSeconds = 0f;
+        /// <summary>jump_boost: 점프 높이 배율(2면 두 배 높이)</summary>
+        public float multiplier = 1f;
     }
 
     public sealed class RecipeDef
@@ -217,8 +222,15 @@ namespace HopUp.FarmEconomy
                 }
                 if (r.effect != null)
                 {
-                    if (r.effect.type != EffectTypes.FallProtection) e.Add("레시피 " + r.id + "의 효과 종류를 알 수 없습니다: " + r.effect.type);
-                    if (r.effect.charges < 1) e.Add("레시피 " + r.id + "의 효과 charges는 1 이상이어야 합니다.");
+                    string et = r.effect.type;
+                    if (et != EffectTypes.FallProtection && et != EffectTypes.JumpBoost && et != EffectTypes.Fly)
+                        e.Add("레시피 " + r.id + "의 효과 종류를 알 수 없습니다: " + et);
+                    if (et == EffectTypes.FallProtection && r.effect.charges < 1)
+                        e.Add("레시피 " + r.id + "의 효과 charges는 1 이상이어야 합니다.");
+                    if ((et == EffectTypes.JumpBoost || et == EffectTypes.Fly) && r.effect.durationSeconds <= 0f)
+                        e.Add("레시피 " + r.id + "의 효과 durationSeconds는 0보다 커야 합니다.");
+                    if (et == EffectTypes.JumpBoost && r.effect.multiplier <= 1f)
+                        e.Add("레시피 " + r.id + "의 효과 multiplier는 1보다 커야 합니다.");
                 }
             }
 

@@ -90,6 +90,7 @@ namespace HopUp.FarmEconomy
         void Update()
         {
             if (Field != null) Field.Tick(Time.deltaTime);
+            if (Cooking != null) Cooking.Tick(Time.deltaTime);   // 점프력 증가·날기 같은 시간제 음식 효과
         }
 
         /// <summary>메인 메뉴 "새로하기": 농장·경제 상태를 처음 값으로 되돌리고 시작 코인·시작 아이템을 지급한다.</summary>

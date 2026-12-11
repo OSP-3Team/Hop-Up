@@ -46,7 +46,7 @@ namespace Project.Inventory
             Check(!cooking.IsDiscovered(recipeId), "처음에는 레시피가 공개되지 않았다");
             Check(!cooking.CanCraft(recipe), "당근이 없으면 만들 수 없다");
 
-            hub.Carrots.Add("normal", 3);
+            hub.Carrots.Add("normal", 15);
             Check(cooking.CanCraft(recipe), "일반 당근 3개가 있으면 만들 수 있다");
 
             // 시작 칸은 씨앗이 차지하고 있으니 결과가 들어갈 칸을 하나 늘림
@@ -56,7 +56,7 @@ namespace Project.Inventory
             Check(result.Status == CraftStatus.Success && result.FirstTime,
                 "처음 만들면 성공하고 FirstTime이다");
             Check(hub.Carrots.Count("normal") == 0, "당근 3개가 소모된다");
-            Check(hub.Inventory.CountOf(soupId) == 1 && !result.DroppedOnGround,
+            Check(hub.Inventory.CountOf(soupId) == 1,
                 "당근 수프가 인벤토리에 들어온다");
             Check(cooking.IsDiscovered(recipeId), "만들고 나면 레시피가 공개된다");
             Check(cooking.TryCraft(recipeId).Status == CraftStatus.MissingIngredients,

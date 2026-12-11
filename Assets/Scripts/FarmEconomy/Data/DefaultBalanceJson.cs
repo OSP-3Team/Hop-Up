@@ -112,13 +112,44 @@ namespace HopUp.FarmEconomy
         'ingredients': [
           {
             'itemId': 'carrot_normal',
-            'count': 3
+            'count': 15
           }
         ],
         'resultItemId': 'food_carrot_soup',
         'effect': {
           'type': 'fall_protection',
           'charges': 1
+        }
+      },
+      {
+        'id': 'fast_carrot_stew',
+        'name': '속성 당근 스튜',
+        'ingredients': [
+          {
+            'itemId': 'carrot_fast',
+            'count': 4
+          }
+        ],
+        'resultItemId': 'food_fast_juice',
+        'effect': {
+          'type': 'jump_boost',
+          'durationSeconds': 30,
+          'multiplier': 2
+        }
+      },
+      {
+        'id': 'golden_carrot_pie',
+        'name': '황금 당근 파이',
+        'ingredients': [
+          {
+            'itemId': 'carrot_golden',
+            'count': 6
+          }
+        ],
+        'resultItemId': 'food_golden_stew',
+        'effect': {
+          'type': 'fly',
+          'durationSeconds': 5
         }
       }
     ]
