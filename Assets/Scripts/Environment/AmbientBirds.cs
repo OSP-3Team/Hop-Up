@@ -78,6 +78,8 @@ public class AmbientBirds : MonoBehaviour
             GameObject bird = Instantiate(birdPrefab, root);
             bird.transform.SetLocalPositionAndRotation(local, Quaternion.identity);
             bird.transform.localScale *= scale;
+            // 한 떼가 같은 박자로 날갯짓하지 않게 애니메이션 시작 시점을 흩뜨림
+            bird.GetComponentInChildren<Animator>()?.Play(0, 0, Random.value);
             foreach (Collider c in bird.GetComponentsInChildren<Collider>()) Destroy(c);
             foreach (Renderer r in bird.GetComponentsInChildren<Renderer>())
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
