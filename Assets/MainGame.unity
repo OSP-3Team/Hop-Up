@@ -1103,8 +1103,8 @@ MonoBehaviour:
   placer: {fileID: 0}
   inventory: {fileID: 0}
   saveFileName: save.json
-  autoSaveInterval: 300
-  debugLog: 1
+  autoSaveInterval: 180
+  debugLog: 0
 --- !u!4 &120286351
 Transform:
   m_ObjectHideFlags: 0
@@ -15770,7 +15770,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 264b5e5866e7a89488cedaaef4809dd1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HopUp.FarmEconomy::HopUp.FarmEconomy.FarmPlantingTester
+  showPanel: 1
   seedItemId: seed_normal
+  colorPlots: 1
 --- !u!1001 &1893151312
 PrefabInstance:
   m_ObjectHideFlags: 0
