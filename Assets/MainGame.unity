@@ -1969,6 +1969,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7585466275276210886, guid: af2a7a6239f8d6940a886ac4a876b2d0, type: 3}
+      propertyPath: flyVerticalSpeed
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 7585466275276210886, guid: af2a7a6239f8d6940a886ac4a876b2d0, type: 3}
       propertyPath: groundCheckRadius
       value: 0.3
       objectReference: {fileID: 0}

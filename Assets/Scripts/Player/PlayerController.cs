@@ -29,7 +29,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField, Tooltip("켜면 중력 없이 날 수 있음. Space 상승 / Left Shift 하강 / WASD 수평 이동. 꺼도 그 높이에서 새 낙하로 계산됨")]
     private bool flyMode = false;   // [날기 모드]
     [SerializeField, Tooltip("날기 모드에서 위·아래 이동 속도")]
-    private float flyVerticalSpeed = 6f;   // [날기 모드]
+    private float flyVerticalSpeed = 15f;   // [날기 모드]
 
     [Header("접지 판정")]
     [SerializeField] private float groundCheckRadius = 0.1f;
