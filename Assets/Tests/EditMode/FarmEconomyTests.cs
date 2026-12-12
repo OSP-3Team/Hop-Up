@@ -426,7 +426,7 @@ namespace HopUp.FarmEconomy.Tests
 
             Assert.AreEqual(EatStatus.Success, rig.Cooking.TryEat("food_golden_carrot_pie"));
             Assert.IsTrue(rig.Cooking.IsFlyActive);
-            rig.Cooking.Tick(4.9f);
+            rig.Cooking.Tick(2.9f);
             Assert.IsTrue(rig.Cooking.IsFlyActive);
             rig.Cooking.Tick(0.2f);
             Assert.IsFalse(rig.Cooking.IsFlyActive);
