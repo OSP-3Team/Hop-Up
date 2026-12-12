@@ -149,7 +149,7 @@ namespace HopUp.FarmEconomy
         'resultItemId': 'food_golden_stew',
         'effect': {
           'type': 'fly',
-          'durationSeconds': 5
+          'durationSeconds': 3
         }
       }
     ]

@@ -31,6 +31,9 @@ public class PlayerController : MonoBehaviour
     [SerializeField, Tooltip("날기 모드에서 위·아래 이동 속도")]
     private float flyVerticalSpeed = 15f;   // [날기 모드]
 
+    /// <summary>날기 모드에서 상승(Space) 속도 배율. 1이면 기본, 음식 날기는 0.5(절반). 하강·수평 이동은 영향 없음.</summary>
+    public float FlyAscendMultiplier { get; set; } = 1f;   // [날기 모드]
+
     [Header("접지 판정")]
     [SerializeField] private float groundCheckRadius = 0.1f;
     [SerializeField] private float groundCheckDistance = 0.08f;
@@ -330,8 +333,9 @@ public class PlayerController : MonoBehaviour
 
             verticalVelocity = 0f;
 
+            float verticalSpeed = up > 0f ? flyVerticalSpeed * FlyAscendMultiplier : flyVerticalSpeed;   // 상승만 배율 적용
             Vector3 flyMove = (transform.right * input.x + transform.forward * input.y) * moveSpeed
-                              + Vector3.up * (up * flyVerticalSpeed);
+                              + Vector3.up * (up * verticalSpeed);
             cc.Move(flyMove * Time.deltaTime);
             return;
         }

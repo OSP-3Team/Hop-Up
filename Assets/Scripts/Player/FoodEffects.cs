@@ -14,6 +14,9 @@ namespace HopUp.FarmEconomy
     /// </summary>
     public sealed class FoodEffectApplier : MonoBehaviour
     {
+        /// <summary>음식으로 날 때 상승 속도 배율(0.5 = 절반). 하강·수평 이동은 그대로.</summary>
+        const float FoodFlyAscendMultiplier = 0.5f;
+
         PlayerController player;
         bool flyApplied;
 
@@ -33,6 +36,7 @@ namespace HopUp.FarmEconomy
             bool wantFly = cooking.IsFlyActive;
             if (wantFly != flyApplied)
             {
+                player.FlyAscendMultiplier = wantFly ? FoodFlyAscendMultiplier : 1f;
                 player.SetFlyMode(wantFly);
                 flyApplied = wantFly;
             }
@@ -42,7 +46,11 @@ namespace HopUp.FarmEconomy
         {
             if (player == null) return;
             player.JumpHeightMultiplier = 1f;
-            if (flyApplied) player.SetFlyMode(false);
+            if (flyApplied)
+            {
+                player.FlyAscendMultiplier = 1f;
+                player.SetFlyMode(false);
+            }
             flyApplied = false;
         }
     }
