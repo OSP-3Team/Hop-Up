@@ -12,6 +12,9 @@
 | [Forest Nature Pack 1.0](https://kaylousberg.com/) | Kay Lousberg (KayKit) | CC0 1.0 | `Assets/ThirdParty/KayKit_Forest` |
 | [Farm Buildings](https://quaternius.com/packs/farmbuildings.html) | Quaternius | CC0 1.0 | `Assets/ThirdParty/Quaternius_FarmBuildings` |
 | [Bunny](https://poly.pizza/m/irZjWFARyl) (Ultimate Monsters Bundle) | Quaternius | CC0 1.0 | `Assets/ThirdParty/Quaternius_Bunny` |
+| 당근 3종(일반·속성·황금) · 새싹 모델 | [Tripo AI](https://www.tripo3d.ai/) 무료 플랜으로 생성 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (출처 표기 필요) | `Assets/Model/Farm` |
+| [Pigeon](https://poly.pizza/m/9NGlBTpDEr) (Ultimate Monsters Bundle) | Quaternius | CC0 1.0 | `Assets/Model/Bird` |
+| [Mini Characters](https://kenney.nl/assets/mini-characters) (character-robot, 농사 봇) | Kenney | CC0 1.0 | `Assets/Model/Bot` |
 
 ### 사운드
 
@@ -19,7 +22,7 @@
 |---|---|---|---|
 | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 1.0 ([전문](Assets/Audio/Kenney_ImpactSounds_License.txt)) | `Assets/Audio/Resources/SFX` |
 
-CC0 에셋은 출처 표기 의무가 없지만, 감사의 뜻으로 적어 둡니다.
+CC0 에셋은 출처 표기 의무가 없지만, 감사의 뜻으로 적어 둡니다. Tripo 모델은 CC BY 4.0이라 출처 표기가 필요하며, 위 표가 그 표기입니다.
 
 ### 폰트
 
