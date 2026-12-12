@@ -1,11 +1,12 @@
 using System.Collections.Generic;
+using System.Reflection;
 using UnityEngine;
 
 namespace HopUp.FarmEconomy
 {
     /// <summary>
-    /// 임시 시험용. 플레이어 입력 코드 없이 밭(심기·수확·물주기), 상점(칸·밭 구매), 판매를 눈으로 확인하는 패널.
-    /// 패널은 인스펙터의 'Show Panel' 체크박스로 켜고 끈다(재생 중에도 가능, 마지막 선택은 다음 재생에도 기억).
+    /// 임시 시험용 패널. 코인 지급, 성장 빨리 감기, 지대 도달 처리를 한다.
+    /// 패널은 F1 키 또는 인스펙터의 'Show Panel' 체크박스로 켜고 끈다(둘이 서로 연동, 마지막 선택은 다음 재생에도 기억).
     /// 밭 칸 색: 회색=잠김, 갈색=빈 밭, 연두=성장 중, 주황=수확 가능.
     /// 확인이 끝나면 이 파일을 삭제해도 된다.
     /// </summary>
@@ -14,8 +15,8 @@ namespace HopUp.FarmEconomy
         const string PrefKey = "HopUp.FarmTester.ShowPanel";
 
         [Header("시험 패널")]
-        [Tooltip("체크하면 화면에 시험 패널이 보인다. 재생 중에도 여기서 켜고 끌 수 있다.")]
-        [SerializeField] bool showPanel = true;
+        [Tooltip("체크하면 화면에 시험 패널이 보인다. F1 키로도 켜고 끌 수 있다.")]
+        [SerializeField] bool showPanel = false;
         [SerializeField] string seedItemId = "seed_normal";
         [Tooltip("밭 칸을 상태에 따라 색칠한다(회색=잠김, 갈색=빈 밭, 연두=성장 중, 주황=수확 가능)")]
         [SerializeField] bool colorPlots = true;
@@ -36,7 +37,6 @@ namespace HopUp.FarmEconomy
 
         FarmPlot[] plots = new FarmPlot[0];
         MaterialPropertyBlock block;
-        int selected;
         string message = "";
         bool lastShowPanel;
 
@@ -100,8 +100,59 @@ namespace HopUp.FarmEconomy
             }
         }
 
+        // 글자를 약 1.3배로 키운다(끝나면 원래 크기로 되돌림)
+        const int FontSize = 16;
+
         void OnGUI()
         {
+            int oldLabel = GUI.skin.label.fontSize, oldButton = GUI.skin.button.fontSize, oldBox = GUI.skin.box.fontSize;
+            GUI.skin.label.fontSize = FontSize;
+            GUI.skin.button.fontSize = FontSize;
+            GUI.skin.box.fontSize = FontSize;
+            try { DrawGUI(); }
+            finally
+            {
+                GUI.skin.label.fontSize = oldLabel;
+                GUI.skin.button.fontSize = oldButton;
+                GUI.skin.box.fontSize = oldBox;
+            }
+        }
+
+        // PlayerController는 다른 어셈블리에 있어서 직접 참조할 수 없으므로 리플렉션으로 날기 모드를 다룬다
+        Component playerComp;
+        MethodInfo setFlyMethod;
+        PropertyInfo isFlyingProp;
+
+        bool FindPlayerFly()
+        {
+            if (playerComp != null && setFlyMethod != null) return true;
+            foreach (MonoBehaviour mb in FindObjectsByType<MonoBehaviour>())
+            {
+                if (mb == null || mb.GetType().Name != "PlayerController") continue;
+                setFlyMethod = mb.GetType().GetMethod("SetFlyMode", new[] { typeof(bool) });
+                isFlyingProp = mb.GetType().GetProperty("IsFlying");
+                if (setFlyMethod == null) return false;
+                playerComp = mb;
+                return true;
+            }
+            return false;
+        }
+
+        void DrawGUI()
+        {
+            // F1 키로 패널 켜기/끄기 (IMGUI 이벤트를 쓰므로 입력 시스템 종류와 상관없이 동작)
+            Event e = Event.current;
+            if (e != null && e.type == EventType.KeyDown && e.keyCode == KeyCode.F1)
+            {
+                showPanel = !showPanel;
+                e.Use();
+            }
+
+            // 안내 문구: 오른쪽 위에 항상 표시, 패널 상태에 따라 문구가 바뀐다
+            var hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperRight, fontSize = FontSize };
+            GUI.Label(new Rect(Screen.width - 360, 6, 350, 28),
+                      showPanel ? "F1 패널 비활성화" : "F1 패널 활성화", hintStyle);
+
             if (!showPanel)
             {
                 panelVisible = false;
@@ -112,11 +163,11 @@ namespace HopUp.FarmEconomy
             if (hub == null)
             {
                 panelVisible = false;
-                GUI.Label(new Rect(10, 10, 500, 24), "EconomyHub가 씬에 없습니다");
+                GUI.Label(new Rect(Screen.width - 410, 36, 400, 28), "EconomyHub가 씬에 없습니다", hintStyle);
                 return;
             }
 
-            panelRect = new Rect(10, 10, 380, 640);
+            panelRect = new Rect(Screen.width - 450, 36, 440, 330);
             panelVisible = true;
             GUILayout.BeginArea(panelRect, GUI.skin.box);
             GUILayout.Label("농장 시험 패널 (임시)");
@@ -127,46 +178,22 @@ namespace HopUp.FarmEconomy
             GUILayout.Label("열린 밭 " + hub.Field.UnlockedNormalPlots + "칸 (지금 상한 " + hub.Field.NormalPlotCap + ")");
 
             GUILayout.Space(6);
-            if (GUILayout.Button("씨앗 3개 받기")) message = "씨앗 " + hub.Inventory.TryAdd(seedItemId, 3) + "개 받음";
-            if (GUILayout.Button("황금 씨앗 3개 받기")) message = "황금 씨앗 " + hub.Inventory.TryAdd(ItemIds.Seed("golden"), 3) + "개 받음 (0개면 인벤토리 칸 부족)";
-            if (GUILayout.Button("인벤토리 칸 1개 구매"))
-            {
-                PurchaseResult slotRes = hub.Shop.TryPurchase(hub.Shop.Find(ShopService.SlotItemId), 1);
-                message = "칸 구매: " + slotRes.Status + " (" + slotRes.CoinsSpent + "코인)";
-            }
-            if (GUILayout.Button("코인 +100")) { hub.Wallet.Add(100); message = "코인 +100"; }
+            if (GUILayout.Button("코인 +1000")) { hub.Wallet.Add(1000); message = "코인 +1000"; }
 
             GUILayout.Space(6);
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button("-", GUILayout.Width(40))) selected = Mathf.Max(0, selected - 1);
-            GUILayout.Label("선택한 칸 번호: " + selected, GUILayout.Width(150));
-            if (GUILayout.Button("+", GUILayout.Width(40))) selected = Mathf.Min(hub.Field.PlotCount - 1, selected + 1);
-            GUILayout.EndHorizontal();
-
-            PlotModel plot = hub.Field.GetPlot(selected);
-            if (plot != null)
-            {
-                string state = hub.Field.IsUnlocked(plot) ? plot.Phase.ToString() : "잠김";
-                GUILayout.Label("상태: " + state + " / 진행 " + Mathf.RoundToInt(plot.Progress01 * 100f) + "%"
-                                + (plot.Watered ? " / 물 줌" : ""));
-            }
-
-            if (GUILayout.Button("심기"))
-            {
-                string seed = (plot != null && plot.Kind.ToString() == "Golden") ? ItemIds.Seed("golden") : seedItemId;
-                message = "심기: " + hub.Field.TryPlantFromInventory(selected, seed);
-            }
-            if (GUILayout.Button("물주기")) message = "물주기: " + hub.Field.TryWater(selected);
-            if (GUILayout.Button("수확")) message = "수확: " + hub.Field.HarvestToStock(selected);
             if (GUILayout.Button("성장 +30초 (빨리 감기)")) { hub.Field.Tick(30f); message = "성장 +30초"; }
 
             GUILayout.Space(6);
-            if (GUILayout.Button("당근 전부 판매")) message = "판매로 " + hub.Sales.SellAll() + "코인";
-            if (GUILayout.Button("밭 1칸 구매"))
+            if (FindPlayerFly())
             {
-                PurchaseResult res = hub.Shop.TryPurchase(hub.Shop.Find(ShopService.PlotItemId), 1);
-                message = "밭 확장: " + res.Status + " (" + res.CoinsSpent + "코인)";
+                bool flying = isFlyingProp != null && (bool)isFlyingProp.GetValue(playerComp, null);
+                if (GUILayout.Button("자동날기: " + (flying ? "ON (누르면 끔)" : "OFF (누르면 켬)")))
+                {
+                    setFlyMethod.Invoke(playerComp, new object[] { !flying });
+                    message = "자동날기 " + (!flying ? "ON" : "OFF");
+                }
             }
+            else GUILayout.Label("PlayerController(SetFlyMode)를 찾지 못했습니다");
 
             GUILayout.Space(6);
             if (GUILayout.Button("75m 도달 처리")) { hub.Zone.NotifyHeight(75f); message = "지대 단계 " + hub.Zone.Stage; }
